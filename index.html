@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE OMMO LA CARL UNIVERSE 💜</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Pacifico&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  background: #090014;
+  color: white;
+  font-family: 'Righteous', cursive;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  background:
+    radial-gradient(circle, #8e00ff55 1px, transparent 3px),
+    radial-gradient(circle, #ff00d455 2px, transparent 4px),
+    radial-gradient(circle, #ffffff66 1px, transparent 2px);
+  background-size: 100px 100px, 150px 150px, 65px 65px;
+  animation: galaxy 35s linear infinite;
+}
+
+@keyframes galaxy {
+  to { transform: rotate(360deg); }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 20%, #090014 90%);
+  pointer-events: none;
+}
+
+.card {
+  z-index: 2;
+  position: relative;
+  width: min(90vw, 720px);
+  max-height: 85dvh;
+  overflow: hidden;
+  padding: clamp(15px, 4vh, 35px) 15px;
+  text-align: center;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #29004cbb, #100020dd);
+  box-shadow:
+    0 0 25px #e100ff,
+    0 0 65px #8000ff,
+    inset 0 0 35px #8b00ff44;
+  animation: entrance 1.5s ease, float 4s ease-in-out infinite;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 30px;
+  background: linear-gradient(
+    45deg, #ff00dd, #8c00ff, #00eaff, #ff00dd
+  );
+  background-size: 300%;
+  animation: rainbow 4s linear infinite;
+  z-index: -1;
+}
+
+@keyframes rainbow {
+  to { background-position: 300%; }
+}
+
+@keyframes entrance {
+  from { opacity: 0; transform: scale(.4) rotate(-10deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes float {
+  50% { translate: 0 -8px; }
+}
+
+.crown {
+  font-size: clamp(30px, 7vh, 55px);
+  display: block;
+  filter: drop-shadow(0 0 20px gold);
+  animation: crown 2s infinite alternate;
+}
+
+@keyframes crown {
+  to { transform: rotate(10deg) scale(1.15); }
+}
+
+h1 {
+  font-size: clamp(35px, 10vw, 75px);
+  line-height: 1.05;
+  margin: clamp(8px, 2vh, 18px) 0;
+  background: linear-gradient(
+    90deg, #fff, #ff9af5, #d6a5ff, #fff, #ff9af5
+  );
+  background-size: 300%;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: shine 3s linear infinite;
+  filter: drop-shadow(0 0 12px #ff00e6);
+}
+
+@keyframes shine {
+  to { background-position: 300%; }
+}
+
+.subtitle {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(13px, 3vw, 22px);
+  color: #ffe2ff;
+  text-shadow: 0 0 15px #ff00e6;
+}
+
+.line {
+  color: #ffb4fc;
+  letter-spacing: 2px;
+  margin: clamp(8px, 2vh, 18px) 0;
+  font-size: clamp(10px, 2vw, 15px);
+}
+
+.badge {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 50px;
+  background: #ff00dd22;
+  border: 1px solid #ff91f4;
+  box-shadow: 0 0 20px #ff00dd;
+  color: #fff;
+  letter-spacing: 2px;
+  font-size: clamp(10px, 2.5vw, 14px);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 40px #ff00dd; }
+}
+
+.floaty {
+  position: fixed;
+  z-index: 3;
+  bottom: -60px;
+  pointer-events: none;
+  animation: rise linear infinite;
+  filter: drop-shadow(0 0 10px #ff8af5);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  to {
+    transform: translateY(-115vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.corner {
+  position: fixed;
+  font-size: clamp(20px, 5vw, 35px);
+  z-index: 4;
+  animation: pulse 2s infinite;
+}
+
+.tl { top: 15px; left: 15px; }
+.tr { top: 15px; right: 15px; }
+.bl { bottom: 15px; left: 15px; }
+.br { bottom: 15px; right: 15px; }
+
+#cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10;
+  font-size: 20px;
+}
+
+@media (max-height: 600px) {
+  .card { padding: 10px; }
+  .crown { font-size: 28px; }
+  h1 {
+    font-size: clamp(30px, 8vh, 48px);
+    margin: 5px;
+  }
+  .line { margin: 5px; }
+  .subtitle { font-size: 13px; }
+  .card p { margin: 6px 0 !important; }
+}
+
+@media (max-width: 400px) {
+  .card { width: 94vw; }
+  h1 { letter-spacing: 1px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="corner tl">💜</div>
+<div class="corner tr">🦋</div>
+<div class="corner bl">💎</div>
+<div class="corner br">🎀</div>
+
+<div class="card">
+
+  <span class="crown">👑</span>
+
+  <div class="line">
+    ✧･ﾟ: ✧･ﾟ: ✨ :･ﾟ✧ :･ﾟ✧
+  </div>
+
+  <h1>OMMO<br>LA CARL</h1>
+
+  <div class="subtitle">
+    The one. The only. The absolute phenomenon.
+  </div>
+
+  <div class="line">
+    ♡ ━━━━━━━━━━━━━━━━━ ♡
+  </div>
+
+  <div class="badge">
+    ✨ CERTIFIED ICON ✨
+  </div>
+
+  <p style="color:#e8b9ff; margin-top:20px;">
+    ꧁༺ BORN TO SHINE ༻꧂
+  </p>
+
+  <div style="font-size:30px; margin-top:10px;">
+    🦄 💜 🌸 💎 🪩 🦋
+  </div>
+
+  <div class="line">
+    ✦ THE UNIVERSE REVOLVES AROUND CARL ✦
+  </div>
+
+</div>
+
+<div id="cursor">✨</div>
+
+<script>
+const emojis = [
+  "✨", "💜", "⭐", "🦋", "💎",
+  "🎀", "🌸", "💫", "👑"
+];
+
+function spawn() {
+  const el = document.createElement("div");
+
+  el.className = "floaty";
+  el.textContent =
+    emojis[Math.floor(Math.random() * emojis.length)];
+
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = (18 + Math.random() * 30) + "px";
+  el.style.animationDuration = (5 + Math.random() * 8) + "s";
+
+  document.body.appendChild(el);
+
+  setTimeout(() => el.remove(), 13000);
+}
+
+setInterval(spawn, 350);
+
+// Mouse sparkle
+document.addEventListener("mousemove", e => {
+  const cursor = document.getElementById("cursor");
+  cursor.style.left = e.clientX + 15 + "px";
+  cursor.style.top = e.clientY + 15 + "px";
+});
+
+// Click explosion
+document.addEventListener("click", e => {
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("div");
+
+    s.textContent = "✨";
+    s.style.cssText = `
+      position:fixed;
+      left:${e.clientX}px;
+      top:${e.clientY}px;
+      z-index:20;
+      pointer-events:none;
+      font-size:25px;
+      transition:all .8s ease-out;
+    `;
+
+    document.body.appendChild(s);
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 40 + Math.random() * 100;
+
+    requestAnimationFrame(() => {
+      s.style.transform =
+        `translate(${Math.cos(angle)*distance}px,
+        ${Math.sin(angle)*distance}px) scale(0)`;
+      s.style.opacity = 0;
+    });
+
+    setTimeout(() => s.remove(), 900);
+  }
+});
+</script>
+
+</body>
+</html>
