@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ommak.space/sitemap.xml
