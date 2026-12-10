@@ -1,7 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Mom Invaders</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a0614">
+<title>Mom Invaders - Free Online Arcade Game</title>
+<meta name="description" content="Play Mom Invaders, a free retro arcade browser game. Beat all three moms, collect power-ups and compete on the global leaderboard on mobile or desktop.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ommak.space/">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mom Invaders">
+<meta property="og:title" content="Mom Invaders - Can You Survive?">
+<meta property="og:description" content="Beat all three moms and compete for the high score in this free retro arcade game.">
+<meta property="og:url" content="https://ommak.space/">
+<meta property="og:image" content="https://ommak.space/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mom Invaders - Can You Survive?">
+<meta name="twitter:description" content="Beat all three moms and compete for the high score.">
+<meta name="twitter:image" content="https://ommak.space/banner.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Mom Invaders","url":"https://ommak.space/","description":"A free retro arcade browser game with three bosses and a global leaderboard.","image":"https://ommak.space/icon-512.png","genre":["Arcade","Action"],"gamePlatform":"Web Browser","inLanguage":"en","isAccessibleForFree":true}
+</script>
 <style>
 :root{--mag:#ff3df0;--cy:#3df0ff;--ye:#ffe14d;--tx:#f4eaff}
 *{box-sizing:border-box}
@@ -61,34 +82,27 @@ input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;backgr
 <button class="btn big" id="bresume">RESUME</button><button class="btn" id="bmenu2">QUIT TO MENU</button></div></section>
 
 <script>
-/* =====================================================================
-   CONFIGURATION: edit freely. Everything else reads from here.
-   ===================================================================== */
+
 const CONFIG = {
-  // --- Supabase (leaderboard only) ---
+
   SUPABASE: { url: "https://pazpyvhhbvfvstywomwz.supabase.co", key: "sb_publishable_GNOzVaursawR_xsZRaxE_g_mXMceXnt", table: "leaderboard" },
-  W: 480, H: 720,                       // logical game size (scaled to fit screen)
+  W: 480, H: 720,
   PLAYER: { hp: 8, speed: 300, fireDelay: 0.10, bulletSpeed: 640, damage: 1, invuln: 1.8, hitRadius: 5, dropChance: 0.3 },
-  SCORE:  { sub: 100, boss: 1000, perSecond: 0, win: 2000, par: 300, perSec: 20 }, // final = kills + (win ? win + (par - seconds) * perSec : 0)
+  SCORE:  { sub: 100, boss: 1000, perSecond: 0, win: 2000, par: 300, perSec: 20 },
   POWER: { w: { heart: 34, rocket: 14, shield: 20, triple: 32 }, bossDrop: 'rocket', rocketDmg: 30, rocketSubDmg: 20, rocketR: 100, maxRockets: 3, shieldT: 12, tripleT: 10 },
-  // --- Difficulty tuning. Each mom's strength is set in her own MOMS entry below
-  // (hp, speed, fireDelay, bulletSpeed, subBase, subHp, specialEvery). Level 1 = first mom, 2 = second, 3 = third.
+
   DIFF: {
-    enrageAt: 0.5,      // below this fraction of her health a mom enrages...
-    enrageFire: 1.3,    // ...and attacks this much more often
-    healOnKill: 2,      // hearts restored to you after each mom falls
-    maxSubs: 8          // cap on simultaneous Sub Moms
+    enrageAt: 0.5,
+    enrageFire: 1.3,
+    healOnKill: 2,
+    maxSubs: 8
   },
-  // --- Playable characters. Appearance fields (also used by Moms below):
-  // w,h = size in px | build = body width multiplier (0.7 slim ... 1.6 fat)
-  // skin/hair/shirt/pants/shoes = colors | hairStyle: short|buzz|curly|curly-fade|long|bob|bun|bald
-  // accessory: none|glasses|sunglasses|cap|beard|rollers|pearls | accessoryColor
+
   CHARACTERS: {
     nareg: { name: "Nareg", w: 28, h: 62, build: 0.6, skin: "#e0ac84", hair: "#101010", hairStyle: "buzz", shirt: "#f1f5f9", jacket: "#172554", trim: "#38bdf8", pants: "#171c28", shoes: "#ffffff", accessory: "none", accessoryColor: "#111827" },
     jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc" }
   },
-  // --- Moms (bosses cycle in this order, forever). Sub Moms copy the look at subScale.
-  // power: slippers | spoons | guilt  (see PAT below)   move: sine | orbit | dash
+
   MOMS: [
     { id: "carl", name: "Carl's Mom", power: "slippers", move: "sine", w: 72, h: 100, build: 1.55, skirt: true, skin: "#f3c9a5", hair: "#7a4a2a", hairStyle: "bun", shirt: "#ff8fd0", pants: "#aa2266", shoes: "#cc3333", accessory: "rollers", accessoryColor: "#77eeff",
       bullet: "#ff9a2e", hp: 110, speed: 85, fireDelay: 1.6, bulletSpeed: 170, dmg: 1, subScale: 0.45, subEvery: 14, subBase: 1, subHp: 4, subFire: 3.5, specialEvery: 12 },
@@ -99,9 +113,6 @@ const CONFIG = {
   ]
 };
 
-/* =====================================================================
-   SETUP, HELPERS
-   ===================================================================== */
 const $ = id => document.getElementById(id), W = CONFIG.W, H = CONFIG.H, PL = CONFIG.PLAYER, DF = CONFIG.DIFF;
 const cv = $('game'), cx = cv.getContext('2d'); const SPR = new Map(); let RES = 1;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a);
@@ -112,7 +123,6 @@ let S = 'menu', G = null, sel = 'nareg', last = 0, K = {}, touch = null, scale =
 function resize() { scale = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px'; const r = clamp(Math.ceil(scale * (devicePixelRatio || 1)), 1, 2); if (r !== RES || cv.width !== W * r) { RES = r; cv.width = W * r; cv.height = H * r; SPR.clear(); } }
 addEventListener('resize', resize); resize();
 
-/* ---- Audio (Web Audio, no files) ---- */
 let AC = null, muted = false;
 function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 function tone(f, d, type = 'square', v = .05, slide = 0, delay = 0) {
@@ -134,9 +144,6 @@ const SFX = {
 };
 $('bmute').onclick = () => { muted = !muted; $('bmute').textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON'); };
 
-/* =====================================================================
-   CHARACTER RENDERER (reads the appearance config, draws pixel-style people)
-   ===================================================================== */
 function person(c, L, x, y, s, t, flash) {
   const w = L.w * s, h = L.h * s, B = w * (L.build || 1), top = y - h / 2, hh = h * .3, hw = w * .66, ty = top + hh, th = h * .36, ly = ty + th, lh = h * .34, sw = Math.sin(t * 8) * h * .025, lw = w * .26;
   const R = (k, a, b, ww, hh2) => { c.fillStyle = k; c.fillRect(Math.round(a), Math.round(b), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh2))); };
@@ -176,9 +183,6 @@ function person(c, L, x, y, s, t, flash) {
   if (flash) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x - B * .65, top - hh * .3, B * 1.3, h * 1.3); }
 }
 
-/* =====================================================================
-   MENU: character previews, leaderboard loading
-   ===================================================================== */
 const prevs = {};
 Object.keys(CONFIG.CHARACTERS).forEach(k => {
   const L = CONFIG.CHARACTERS[k], b = document.createElement('button'); b.className = 'cc' + (k === sel ? ' sel' : ''); b.dataset.k = k;
@@ -188,7 +192,7 @@ Object.keys(CONFIG.CHARACTERS).forEach(k => {
 });
 try { $('uname').value = localStorage.getItem('mi_name') || ''; } catch (e) {}
 
-async function fetchBoard(me) {  // returns unique players (best run each), ranked; paginates until needed
+async function fetchBoard(me) {
   const { url, key, table } = CONFIG.SUPABASE, seen = new Map(), PG = 1000, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
   try {
     for (let off = 0; off < 50000; off += PG) {
@@ -215,10 +219,7 @@ async function loadBoard(el, n = 5) {
   catch (e) { renderBoard(el, [], 'Leaderboard unavailable right now. You can still play!'); return null; }
 }
 
-/* =====================================================================
-   GAME STATE
-   ===================================================================== */
-const mins = () => Math.max(0, G.bossNo - 1) * 1.5, /* pattern-size tier: 0 / 1.5 / 3 for moms 1 / 2 / 3 */ mul = () => 1, level = () => Math.max(1, G.bossNo), enr = b => b.hp < b.max * DF.enrageAt ? DF.enrageFire : 1;
+const mins = () => Math.max(0, G.bossNo - 1) * 1.5,   mul = () => 1, level = () => Math.max(1, G.bossNo), enr = b => b.hp < b.max * DF.enrageAt ? DF.enrageFire : 1;
 function newGame() {
   G = { id: Math.random(), name: cleanName($('uname').value), char: sel, t: 0, score: 0, hp: PL.hp, inv: 0, x: W / 2, y: H - 90, vx: 0, vy: 0, cd: 0, b: [], eb: [], bosses: [], subs: [], parts: [], lasers: [], drops: [],
     rockets: 0, triple: 0, shield: 0, rk: [], fx: [], toast: '', toastT: 0, bonus: 0, final: 0, bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
@@ -233,19 +234,18 @@ function startGame() {
 function toMenu() { S = 'menu'; G = null; show('menu'); loadBoard($('lb1')); }
 function pause(on) { if (on && S === 'play' && !G.dead) { S = 'pause'; K = {}; touch = null; show('pause'); $('bpause').style.display = 'none'; } else if (!on && S === 'pause') { S = 'play'; show('none'); } }
 
-/* ---- Enemy patterns: shoot() = normal attack, special() = special attack, sub() = Sub Mom attack ---- */
 const aim = (x, y) => Math.atan2(G.y - y, G.x - x), bspd = c => c.bulletSpeed * mul('bullet'), bdmg = c => c.dmg;
 function EB(x, y, a, sp, c, o) { if (G.eb.length > 700) return; G.eb.push(Object.assign({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 5, rot: 0, life: 9, kind: 'ball', col: c.bullet, dmg: bdmg(c) }, o)); }
 const PAT = {
-  slippers: { // Carl's Mom: fans of spinning slippers; special = slipper rain from the sky
+  slippers: {
     shoot(b) { const c = b.c, n = 3 + Math.min(4, Math.floor(mins() / 1.5)), a0 = aim(b.x, b.y + 30); for (let i = 0; i < n; i++) EB(b.x, b.y + 30, a0 + (i - (n - 1) / 2) * .22, bspd(c), c, { kind: 'slip', r: 8 }); },
     special(b) { const c = b.c, n = 12 + Math.floor(mins() * 4); for (let i = 0; i < n; i++) EB(rnd(10, W - 10), -10 - Math.random() * 380, Math.PI / 2, bspd(c) * .9, c, { kind: 'slip', r: 8 }); },
     sub(s) { EB(s.x, s.y, aim(s.x, s.y), bspd(s.c) * .8, s.c, { kind: 'slip', r: 6 }); } },
-  spoons: { // Charbel's Mom: rotating spoon spirals; special = double expanding rings
+  spoons: {
     shoot(b) { const c = b.c, arms = 2 + Math.min(4, Math.floor(mins() / 2)); b.ang += .33; for (let k = 0; k < arms; k++) EB(b.x, b.y + 30, b.ang + k * 6.283 / arms, bspd(c), c, { kind: 'spoon', r: 6 }); },
     special(b) { const c = b.c, n = 20 + Math.floor(mins() * 3), o = Math.random() * 6; for (let i = 0; i < n; i++) { EB(b.x, b.y + 30, o + i * 6.283 / n, bspd(c) * 1.1, c, { kind: 'spoon', r: 6 }); EB(b.x, b.y + 30, o + (i + .5) * 6.283 / n, bspd(c) * .7, c, { kind: 'spoon', r: 6 }); } },
     sub(s) { s.ang = (s.ang || 0) + .5; for (let k = 0; k < 4; k++) EB(s.x, s.y, s.ang + k * 1.571, bspd(s.c) * .8, s.c, { kind: 'spoon', r: 5 }); } },
-  guilt: { // Migo's Mom: homing meatballs of guilt; special = telegraphed guilt-trip lasers
+  guilt: {
     shoot(b) { const c = b.c, n = 1 + Math.floor(mins() / 2); for (let i = 0; i < n; i++) EB(b.x, b.y + 30, aim(b.x, b.y) + (i - (n - 1) / 2) * .5, bspd(c), c, { r: 8, home: 1.6, life: 5 }); },
     special(b) { const n = Math.min(3, 1 + Math.floor(mins() / 2)); for (let i = 0; i < n; i++) G.lasers.push({ x: clamp(G.x + (i - (n - 1) / 2) * 110, 30, W - 30), t: 0, warn: 1.5, dur: .45, w: 34 }); SFX.spawn(); },
     sub(s) { EB(s.x, s.y, aim(s.x, s.y), bspd(s.c) * .7, s.c, { r: 6, home: 1.2, life: 4 }); } }
@@ -266,11 +266,8 @@ function hurtPlayer(d) {
 }
 function killSub(s) { G.score += CONFIG.SCORE.sub; boom(s.x, s.y, s.c.shirt, 16); if (G.boomT <= 0) { SFX.boom(); G.boomT = .08; } if (Math.random() < PL.dropChance) G.drops.push({ x: s.x, y: s.y, k: pickDrop(), t: 0 }); }
 
-/* =====================================================================
-   UPDATE
-   ===================================================================== */
 const POW = { heart: { c: '#ff4d6d', i: '♥', n: '+1 HEART' }, rocket: { c: '#ffa62e', i: 'R', n: 'BAZOOKA READY!' }, shield: { c: '#3df0ff', i: 'S', n: 'SHIELD!' }, triple: { c: '#b6ff3d', i: '3', n: 'TRIPLE SHOT!' } };
-// hitboxes = head / body(+skirt) / legs rectangles, sized from exactly what person() draws
+
 const boxes = (L, s) => { const w = L.w * s, h = L.h * s, B = w * (L.build || 1); return [[w * .33, -.5 * h, -.2 * h], [L.skirt ? B * .62 : B / 2 + w * .13, -.2 * h, .31 * h], [w * .28, .31 * h, .5 * h]]; };
 const hitE = (e, x, y0, y1, pad) => { for (const r of e.bb) if (Math.abs(x - e.x) < r[0] + pad && y1 > e.y + r[1] - pad && y0 < e.y + r[2] + pad) return true; return false; };
 function pickDrop() { const w = CONFIG.POWER.w; let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) if ((r -= w[k]) < 0) return k; return 'heart'; }
@@ -292,22 +289,22 @@ function update(dt) {
     if ((K.Space || touch) && g.cd <= 0) { g.cd = PL.fireDelay; const by = g.y + L.h * .19; if (g.triple > 0) [-1, 0, 1].forEach(i => g.b.push({ x: g.x + i * 9, y: by, vx: i * 80, vy: -PL.bulletSpeed })); else g.b.push({ x: g.x, y: by, vx: 0, vy: -PL.bulletSpeed }); if (g.sfxT <= 0) { SFX.shoot(); g.sfxT = .09; } }
     if (!g.bosses.length) { g.nextBoss -= dt; if (g.nextBoss <= 0) spawnBoss(); }
   } else if ((g.dy -= dt) <= 0 && S === 'play') showOver();
-  // player bullets: swept collision (no tunnelling) against real body hitboxes
+
   sweep(g.b, b => { b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y < -10 || b.x < -10 || b.x > W + 10) return false;
     const y0 = Math.min(b.y, b.py) - 4, y1 = Math.max(b.y, b.py) + 4;
     for (const e of g.bosses) if (!e.enter && hitE(e, b.x, y0, y1, 1)) { e.hp -= PL.damage; e.flash = .06; if (g.sfxT <= 0) { SFX.hit(); g.sfxT = .05; } boom(b.x, b.y, '#fff', 2, 60); return false; }
     for (const s of g.subs) if (hitE(s, b.x, y0, y1, 1)) { s.hp -= PL.damage; s.flash = .06; boom(b.x, b.y, '#fff', 2, 60); return false; }
     return true; });
-  // bazooka rockets
+
   sweep(g.rk, r => { r.t += dt; r.y -= (300 + r.t * 500) * dt; g.parts.push({ x: r.x + rnd(-3, 3), y: r.y + 14, vx: rnd(-20, 20), vy: rnd(40, 90), life: .35, max: .35, col: Math.random() < .5 ? '#ffa62e' : '#fff', sz: rnd(2, 4) });
     if (r.y < 70 || g.bosses.some(e => !e.enter && hitE(e, r.x, r.y - 10, r.y + 10, 4)) || g.subs.some(e => hitE(e, r.x, r.y - 10, r.y + 10, 4))) { explode(r.x, r.y); return false; } return true; });
-  // subs
+
   sweep(g.subs, s => { s.t += dt; s.flash -= dt; if (s.hp <= 0) { killSub(s); return false; }
     const v = 70 * mul('speed'); s.x += clamp(s.hx - s.x, -v * dt, v * dt); s.y += clamp(s.hy - s.y, -v * dt, v * dt) + Math.sin(s.t * 3) * .4;
     if (Math.abs(s.hx - s.x) < 4 && Math.random() < dt * .6) { s.hx = rnd(40, W - 40); s.hy = rnd(170, 360); }
     if (!g.dead && (s.shoot -= dt) <= 0) { s.shoot = s.c.subFire / mul('fire') * rnd(.8, 1.2); PAT[s.c.power].sub(s); }
     return true; });
-  // bosses
+
   sweep(g.bosses, b => {
     const c = b.c, sp = c.speed * mul('speed'); b.t += dt; b.flash -= dt;
     if (b.hp <= 0) { G.score += CONFIG.SCORE.boss; boom(b.x, b.y, c.shirt, 90, 300); SFX.boom(); G.shake = .5; G.subs.forEach(s => { G.score += CONFIG.SCORE.sub >> 1; boom(s.x, s.y, c.shirt, 10); }); G.subs.length = 0; G.eb.length = 0; G.lasers.length = 0; G.nextBoss = 2; G.hp = Math.min(PL.hp, G.hp + DF.healOnKill); G.banner = 2; G.bannerT = 'MOM DEFEATED!'; if (G.bossNo >= CONFIG.MOMS.length) { G.won = true; G.dy = 2.2; G.bannerT = 'ALL MOMS DEFEATED!'; SFX.win(); } return false; }
@@ -321,7 +318,7 @@ function update(dt) {
     if ((b.spec -= dt) <= 0) { b.spec = c.specialEvery / enr(b); PAT[c.power].special(b); }
     if ((b.sub -= dt) <= 0) { b.sub = c.subEvery / mul('special'); spawnSubs(b); }
     return true; });
-  // enemy bullets
+
   const L2 = CONFIG.CHARACTERS[g.char], pr = PL.hitRadius, py = g.y - L2.h * .05;
   sweep(g.eb, b => { b.life -= dt; b.rot += dt * 12;
     if (b.home) { let a = Math.atan2(b.vy, b.vx), d = Math.atan2(G.y - b.y, G.x - b.x) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); a += clamp(d, -b.home * dt, b.home * dt); const sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
@@ -329,17 +326,14 @@ function update(dt) {
     if (b.life <= 0 || b.x < -30 || b.x > W + 30 || b.y < -420 || b.y > H + 30) return false;
     if (!g.dead && (b.x - g.x) ** 2 + (b.y - py) ** 2 < (b.r * .8 + pr) ** 2) { hurtPlayer(b.dmg); return false; }
     return true; });
-  // lasers
+
   sweep(g.lasers, l => { l.t += dt; if (l.t < l.warn) l.x += clamp(G.x - l.x, -110 * dt, 110 * dt); else if (l.t < l.warn + l.dur) { if (!g.dead && Math.abs(g.x - l.x) < l.w / 2 + pr) hurtPlayer(1); } else return false; return true; });
-  // power-up drops
+
   sweep(g.drops, d => { d.t += dt; d.y += 80 * dt; if (!g.dead && Math.hypot(d.x - g.x, d.y - g.y) < 30) { grab(d); return false; } return d.y < H + 20; });
   updParts(dt);
 }
 function updParts(dt) { sweep(G.fx, f => (f.t += dt) < .4); sweep(G.parts, p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .98; p.vy *= .98; return p.life > 0; }); }
 
-/* =====================================================================
-   RENDER
-   ===================================================================== */
 const nebula = (() => { const c = document.createElement('canvas'); c.width = 240; c.height = 360; const k = c.getContext('2d'); [[70, 100, 65, '#ff3df0'], [170, 250, 70, '#3df0ff'], [60, 300, 50, '#7a3dff']].forEach(([x, y, r, col]) => { const gr = k.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col + '38'); gr.addColorStop(1, col + '00'); k.fillStyle = gr; k.fillRect(0, 0, 240, 360); }); return c; })();
 const stars = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(.3, 1.6) }));
 function drawBg(dt) {
@@ -347,7 +341,7 @@ function drawBg(dt) {
   const o = (last * .012) % H; cx.imageSmoothingEnabled = true; cx.drawImage(nebula, 0, o - H, W, H); cx.drawImage(nebula, 0, o, W, H); cx.imageSmoothingEnabled = false;
   for (const s of stars) { s.y += s.z * 40 * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } cx.fillStyle = s.z > 1 ? '#fff' : s.z > .8 ? '#8ff' : '#a6f'; cx.fillRect(s.x | 0, s.y | 0, s.z > 1 ? 2 : 1, s.z > 1 ? 3 : 2); }
 }
-// people are pre-rendered once per walk-phase and blitted (far fewer draw calls per frame)
+
 function sprite(L, s, t) {
   const a = ((t * 8) % 6.2832 + 6.2832) % 6.2832, ph = a / 6.2832 * 8 | 0, key = L.name + s + '|' + ph + '|' + RES; let o = SPR.get(key);
   if (!o) { const h = L.h * s, cw = Math.ceil(Math.max(L.w, L.w * (L.build || 1)) * s * 1.7) + 8, ch = Math.ceil(h * 1.3) + 6, c = document.createElement('canvas'); c.width = cw * RES; c.height = ch * RES; const k = c.getContext('2d'); k.scale(RES, RES); person(k, L, cw / 2, h * .64, s, ph / 8 * 6.2832 / 8, false); o = { c, cw, ch, ox: cw / 2, oy: h * .64 }; SPR.set(key, o); }
@@ -375,7 +369,7 @@ function render(dt) {
   g.eb.forEach(drawEB);
   if (!g.dead && (g.inv <= 0 || (g.inv * 14 | 0) % 2)) { drawP(L, 1, g.x, g.y, g.t * (Math.abs(g.vx) + Math.abs(g.vy) > 30 ? 1.2 : 0), false);
     if (g.shield > 0) { cx.fillStyle = 'rgba(61,240,255,.12)'; cx.strokeStyle = g.shield < 3 && (g.shield * 8 | 0) % 2 ? 'rgba(61,240,255,.25)' : 'rgba(61,240,255,.9)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(g.x, g.y, L.h * .62, 0, 7); cx.fill(); cx.stroke(); }
-    cx.fillStyle = '#fff'; cx.strokeStyle = '#3df0ff'; cx.lineWidth = 1; cx.beginPath(); cx.arc(g.x, py, 2.5, 0, 7); cx.fill(); cx.beginPath(); cx.arc(g.x, py, PL.hitRadius, 0, 7); cx.stroke(); } // white dot = your real hitbox
+    cx.fillStyle = '#fff'; cx.strokeStyle = '#3df0ff'; cx.lineWidth = 1; cx.beginPath(); cx.arc(g.x, py, 2.5, 0, 7); cx.fill(); cx.beginPath(); cx.arc(g.x, py, PL.hitRadius, 0, 7); cx.stroke(); }
   cx.globalCompositeOperation = 'lighter';
   g.fx.forEach(f => { const k = f.t / .4, r = CONFIG.POWER.rocketR * Math.min(1, k * 1.8); cx.globalAlpha = (1 - k) * .45; cx.fillStyle = '#ffa62e'; cx.beginPath(); cx.arc(f.x, f.y, r, 0, 7); cx.fill(); cx.globalAlpha = 1 - k; cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.stroke(); });
   g.parts.forEach(p => { cx.globalAlpha = clamp(p.life / p.max, 0, 1); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.sz, p.sz); }); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
@@ -400,9 +394,6 @@ function hud() {
   if (g.banner > 0) { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 26px "Courier New",monospace'; cx.globalAlpha = clamp(g.banner, 0, 1); cx.fillStyle = '#000'; cx.fillText(g.bannerT, W / 2 + 3, H / 2 - 117); cx.fillStyle = '#ffe14d'; cx.fillText(g.bannerT, W / 2, H / 2 - 120); cx.globalAlpha = 1; }
 }
 
-/* =====================================================================
-   GAME OVER + LEADERBOARD SUBMISSION
-   ===================================================================== */
 function showOver() {
   S = 'over'; const g = G, SC = CONFIG.SCORE; g.bonus = g.won ? Math.round(SC.win + Math.max(0, SC.par - g.t) * SC.perSec) : 0; g.final = g.score + g.bonus;
   $('gname').textContent = g.name + ' (' + CONFIG.CHARACTERS[g.char].name + ')'; $('gscore').textContent = g.final; $('gtime').textContent = fmt(g.t);
@@ -410,7 +401,7 @@ function showOver() {
   $('gbreak').textContent = g.won ? `Kills ${g.score} + Win ${SC.win} + Speed ${g.bonus - SC.win}` : `Kills ${g.score}. You fell on level ${level()}/${CONFIG.MOMS.length}. Win for +${SC.win} and a speed bonus!`;
   show('over'); if (g.final > 0) submit(g); else loadBoard($('lb2'), 10);
 }
-async function submit(g) {  // one successful insert per session; client-side checks are NOT anti-cheat
+async function submit(g) {
   if (g.submitted || g.submitting) return; g.submitting = true; $('bretry').style.display = 'none'; $('gstat').textContent = 'Saving your score...'; renderBoard($('lb2'), [], 'Loading leaderboard...');
   const me = g.name.toLowerCase(), body = { username: cleanName(g.name), character: g.char, score: Math.max(0, Math.floor(g.final)), survival_time: Math.max(0, Math.floor(g.t)) };
   try {
@@ -425,9 +416,6 @@ async function submit(g) {  // one successful insert per session; client-side ch
   } finally { g.submitting = false; }
 }
 
-/* =====================================================================
-   INPUT + MAIN LOOP (single requestAnimationFrame loop for the whole page)
-   ===================================================================== */
 const GK = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
 addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (S === 'play') pause(true); else if (S === 'pause') pause(false); return; }
@@ -449,5 +437,4 @@ function loop(ts) {
   if (S === 'play') update(dt); else if (S === 'over' && G) updParts(dt);
   if (S !== 'pause') render(dt);
 }
-loadBoard($('lb1')); requestAnimationFrame(loop);
-</script></body></html>
+loadBoard($('lb1')); requestAnimationFrame(loop);</script></body></html>
