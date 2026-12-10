@@ -1,332 +1,408 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE OMMO LA CARL UNIVERSE 💜</title>
-
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Mom Invaders</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Pacifico&display=swap');
+:root{--mag:#ff3df0;--cy:#3df0ff;--ye:#ffe14d;--tx:#f4eaff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#241046,#0a0518 70%);color:var(--tx);font-family:"Lucida Console","Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#game{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;background:#06020f;box-shadow:0 0 40px #ff3df066,0 0 0 2px var(--mag)}
+.scr{position:fixed;inset:0;display:none;overflow:auto;padding:12px;background:#0a0518d9;touch-action:pan-y}
+.scr.on{display:flex;animation:fi .3s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.panel{margin:auto;max-width:640px;width:100%;text-align:center;padding:10px}
+h1{font-size:clamp(30px,8vw,52px);margin:.1em 0;color:var(--mag);text-shadow:0 0 14px var(--mag),3px 3px 0 #5a0b66;letter-spacing:2px}
+h2{font-size:16px;color:var(--ye);margin:18px 0 6px;text-shadow:0 0 8px var(--ye)}
+p{margin:.4em 0;line-height:1.5}.dim{opacity:.75;font-size:13px}
+input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;background:#000;color:var(--ye);border:2px solid var(--ye);text-align:center;outline:none;box-shadow:0 0 10px #ffe14d66}
+.btn{font:inherit;font-size:16px;background:#000;color:var(--cy);border:2px solid var(--cy);padding:11px 20px;margin:6px;cursor:pointer;box-shadow:0 0 10px var(--cy);transition:transform .1s}
+.btn:hover,.btn:focus-visible{background:var(--cy);color:#000;transform:scale(1.05);outline:none}
+.btn.big{font-size:22px;color:var(--mag);border-color:var(--mag);box-shadow:0 0 14px var(--mag)}
+.btn.big:hover,.btn.big:focus-visible{background:var(--mag);color:#000}
+#chars{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.cc{flex:1;max-width:170px;padding:8px;background:#000a;border:2px solid #555;cursor:pointer;color:inherit;font:inherit}
+.cc.sel{border-color:var(--ye);box-shadow:0 0 16px var(--ye);transform:translateY(-4px)}
+.cc canvas{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.lb{max-width:560px;margin:0 auto;font-size:14px}
+.row{display:grid;grid-template-columns:34px 1fr 62px 64px 52px;gap:6px;padding:7px 8px;margin:4px 0;background:#000a;border:2px solid;text-align:left}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r1{color:#ffd700;border-color:#ffd700;box-shadow:0 0 10px #ffd70066}.r2{color:#d8d8e8;border-color:#c0c0c0}.r3{color:#e0904a;border-color:#cd7f32}
+.stat{font-size:20px;color:var(--cy)}
+#tools{position:fixed;right:8px;bottom:8px;display:flex;gap:6px;z-index:5}
+.mini{font:inherit;font-size:12px;background:#000a;color:var(--tx);border:1px solid #888;padding:7px 9px;cursor:pointer}
+#bpause{display:none}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="tools"><button class="mini" id="bpause">PAUSE</button><button class="mini" id="bmute">SOUND: ON</button></div>
 
-* {
-  box-sizing: border-box;
-}
+<section id="menu" class="scr on"><div class="panel">
+<h1>MOM INVADERS</h1>
+<p class="dim">Beat all 3 moms. Be the fastest.</p>
+<input id="uname" maxlength="30" placeholder="ENTER USERNAME" autocomplete="off">
+<p id="uerr" class="dim" style="color:#f66;min-height:1.4em"></p>
+<div id="chars"></div>
+<button class="btn big" id="bstart">START GAME</button>
+<h2>FASTEST MOM SLAYERS</h2><div id="lb1" class="lb"></div>
+<h2>HOW TO PLAY</h2>
+<p class="dim">Move: WASD / arrows. Shoot: hold SPACE. Pause: ESC.<br>Mobile: drag your finger to move; you fire automatically while touching.<br>Beat all 3 moms in a row: Carl's, Charbel's, then Migo's. Each is tougher than the last. The fastest total time tops the leaderboard (score breaks ties). Sub Moms sometimes drop hearts.</p>
+</div></section>
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
+<section id="over" class="scr"><div class="panel">
+<h1 id="otitle">GAME OVER</h1>
+<p id="gname" style="font-size:18px"></p>
+<p class="stat">SCORE <b id="gscore"></b> &nbsp; TIME <b id="gtime"></b></p>
+<p id="grank" style="color:var(--ye)"></p><p id="gstat" class="dim"></p>
+<h2>FASTEST MOM SLAYERS</h2><div id="lb2" class="lb"></div>
+<button class="btn big" id="brestart">RESTART GAME</button><button class="btn" id="bretry" style="display:none">RETRY SAVE</button><button class="btn" id="bmenu1">MAIN MENU</button>
+</div></section>
 
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 18px;
-  background: #090014;
-  color: white;
-  font-family: 'Righteous', cursive;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  background:
-    radial-gradient(circle, #8e00ff55 1px, transparent 3px),
-    radial-gradient(circle, #ff00d455 2px, transparent 4px),
-    radial-gradient(circle, #ffffff66 1px, transparent 2px);
-  background-size: 100px 100px, 150px 150px, 65px 65px;
-  animation: galaxy 35s linear infinite;
-}
-
-@keyframes galaxy {
-  to { transform: rotate(360deg); }
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse, transparent 20%, #090014 90%);
-  pointer-events: none;
-}
-
-.card {
-  z-index: 2;
-  position: relative;
-  width: min(90vw, 720px);
-  max-height: 85dvh;
-  overflow: hidden;
-  padding: clamp(15px, 4vh, 35px) 15px;
-  text-align: center;
-  border-radius: 25px;
-  background: linear-gradient(145deg, #29004cbb, #100020dd);
-  box-shadow:
-    0 0 25px #e100ff,
-    0 0 65px #8000ff,
-    inset 0 0 35px #8b00ff44;
-  animation: entrance 1.5s ease, float 4s ease-in-out infinite;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 30px;
-  background: linear-gradient(
-    45deg, #ff00dd, #8c00ff, #00eaff, #ff00dd
-  );
-  background-size: 300%;
-  animation: rainbow 4s linear infinite;
-  z-index: -1;
-}
-
-@keyframes rainbow {
-  to { background-position: 300%; }
-}
-
-@keyframes entrance {
-  from { opacity: 0; transform: scale(.4) rotate(-10deg); }
-  to { opacity: 1; transform: scale(1) rotate(0); }
-}
-
-@keyframes float {
-  50% { translate: 0 -8px; }
-}
-
-.crown {
-  font-size: clamp(30px, 7vh, 55px);
-  display: block;
-  filter: drop-shadow(0 0 20px gold);
-  animation: crown 2s infinite alternate;
-}
-
-@keyframes crown {
-  to { transform: rotate(10deg) scale(1.15); }
-}
-
-h1 {
-  font-size: clamp(35px, 10vw, 75px);
-  line-height: 1.05;
-  margin: clamp(8px, 2vh, 18px) 0;
-  background: linear-gradient(
-    90deg, #fff, #ff9af5, #d6a5ff, #fff, #ff9af5
-  );
-  background-size: 300%;
-  color: transparent;
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: shine 3s linear infinite;
-  filter: drop-shadow(0 0 12px #ff00e6);
-}
-
-@keyframes shine {
-  to { background-position: 300%; }
-}
-
-.subtitle {
-  font-family: 'Pacifico', cursive;
-  font-size: clamp(13px, 3vw, 22px);
-  color: #ffe2ff;
-  text-shadow: 0 0 15px #ff00e6;
-}
-
-.line {
-  color: #ffb4fc;
-  letter-spacing: 2px;
-  margin: clamp(8px, 2vh, 18px) 0;
-  font-size: clamp(10px, 2vw, 15px);
-}
-
-.badge {
-  display: inline-block;
-  padding: 8px 16px;
-  border-radius: 50px;
-  background: #ff00dd22;
-  border: 1px solid #ff91f4;
-  box-shadow: 0 0 20px #ff00dd;
-  color: #fff;
-  letter-spacing: 2px;
-  font-size: clamp(10px, 2.5vw, 14px);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  50% { box-shadow: 0 0 40px #ff00dd; }
-}
-
-.floaty {
-  position: fixed;
-  z-index: 3;
-  bottom: -60px;
-  pointer-events: none;
-  animation: rise linear infinite;
-  filter: drop-shadow(0 0 10px #ff8af5);
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(0) rotate(0);
-    opacity: 0;
-  }
-  10% { opacity: 1; }
-  to {
-    transform: translateY(-115vh) rotate(720deg);
-    opacity: 0;
-  }
-}
-
-.corner {
-  position: fixed;
-  font-size: clamp(20px, 5vw, 35px);
-  z-index: 4;
-  animation: pulse 2s infinite;
-}
-
-.tl { top: 15px; left: 15px; }
-.tr { top: 15px; right: 15px; }
-.bl { bottom: 15px; left: 15px; }
-.br { bottom: 15px; right: 15px; }
-
-#cursor {
-  position: fixed;
-  pointer-events: none;
-  z-index: 10;
-  font-size: 20px;
-}
-
-@media (max-height: 600px) {
-  .card { padding: 10px; }
-  .crown { font-size: 28px; }
-  h1 {
-    font-size: clamp(30px, 8vh, 48px);
-    margin: 5px;
-  }
-  .line { margin: 5px; }
-  .subtitle { font-size: 13px; }
-  .card p { margin: 6px 0 !important; }
-}
-
-@media (max-width: 400px) {
-  .card { width: 94vw; }
-  h1 { letter-spacing: 1px; }
-}
-</style>
-</head>
-
-<body>
-
-<div class="corner tl">💜</div>
-<div class="corner tr">🦋</div>
-<div class="corner bl">💎</div>
-<div class="corner br">🎀</div>
-
-<div class="card">
-
-  <span class="crown">👑</span>
-
-  <div class="line">
-    ✧･ﾟ: ✧･ﾟ: ✨ :･ﾟ✧ :･ﾟ✧
-  </div>
-
-  <h1>OMMO<br>LA CARL</h1>
-
-  <div class="subtitle">
-    The one. The only. The absolute phenomenon.
-  </div>
-
-  <div class="line">
-    ♡ ━━━━━━━━━━━━━━━━━ ♡
-  </div>
-
-  <div class="badge">
-    ✨ CERTIFIED ICON ✨
-  </div>
-
-  <p style="color:#e8b9ff; margin-top:20px;">
-    ꧁༺ BORN TO SHINE ༻꧂
-  </p>
-
-  <div style="font-size:30px; margin-top:10px;">
-    🦄 💜 🌸 💎 🪩 🦋
-  </div>
-
-  <div class="line">
-    ✦ THE UNIVERSE REVOLVES AROUND CARL ✦
-  </div>
-
-</div>
-
-<div id="cursor">✨</div>
+<section id="pause" class="scr"><div class="panel"><h1>PAUSED</h1>
+<button class="btn big" id="bresume">RESUME</button><button class="btn" id="bmenu2">QUIT TO MENU</button></div></section>
 
 <script>
-const emojis = [
-  "✨", "💜", "⭐", "🦋", "💎",
-  "🎀", "🌸", "💫", "👑"
-];
+/* =====================================================================
+   CONFIGURATION: edit freely. Everything else reads from here.
+   ===================================================================== */
+const CONFIG = {
+  // --- Supabase (leaderboard only) ---
+  SUPABASE: { url: "https://pazpyvhhbvfvstywomwz.supabase.co", key: "sb_publishable_GNOzVaursawR_xsZRaxE_g_mXMceXnt", table: "leaderboard" },
+  W: 480, H: 720,                       // logical game size (scaled to fit screen)
+  PLAYER: { hp: 8, speed: 300, fireDelay: 0.10, bulletSpeed: 640, damage: 1, invuln: 1.8, hitRadius: 5, dropChance: 0.3 },
+  SCORE:  { sub: 100, boss: 1000, perSecond: 0 },
+  // --- Difficulty tuning. Each mom's strength is set in her own MOMS entry below
+  // (hp, speed, fireDelay, bulletSpeed, subBase, subHp, specialEvery). Level 1 = first mom, 2 = second, 3 = third.
+  DIFF: {
+    enrageAt: 0.5,      // below this fraction of her health a mom enrages...
+    enrageFire: 1.3,    // ...and attacks this much more often
+    healOnKill: 2,      // hearts restored to you after each mom falls
+    maxSubs: 8          // cap on simultaneous Sub Moms
+  },
+  // --- Playable characters. Appearance fields (also used by Moms below):
+  // w,h = size in px | build = body width multiplier (0.7 slim ... 1.6 fat)
+  // skin/hair/shirt/pants/shoes = colors | hairStyle: short|curly|long|bob|bun|bald
+  // accessory: none|glasses|sunglasses|cap|beard|rollers|pearls | accessoryColor
+  CHARACTERS: {
+    nareg: { name: "Nareg", w: 30, h: 56, build: 1.3, skin: "#e0ac84", hair: "#1a1a1a", hairStyle: "curly", shirt: "#2f7bff", pants: "#243b6b", shoes: "#ffffff", accessory: "glasses", accessoryColor: "#111" },
+    jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc" }
+  },
+  // --- Moms (bosses cycle in this order, forever). Sub Moms copy the look at subScale.
+  // power: slippers | spoons | guilt  (see PAT below)   move: sine | orbit | dash
+  MOMS: [
+    { id: "carl", name: "Carl's Mom", power: "slippers", move: "sine", w: 72, h: 100, build: 1.55, skirt: true, skin: "#f3c9a5", hair: "#7a4a2a", hairStyle: "bun", shirt: "#ff8fd0", pants: "#aa2266", shoes: "#cc3333", accessory: "rollers", accessoryColor: "#77eeff",
+      bullet: "#ff9a2e", hp: 110, speed: 85, fireDelay: 1.6, bulletSpeed: 170, dmg: 1, subScale: 0.45, subEvery: 14, subBase: 1, subHp: 4, subFire: 3.5, specialEvery: 12 },
+    { id: "charbel", name: "Charbel's Mom", power: "spoons", move: "orbit", w: 52, h: 112, build: 0.85, skirt: true, skin: "#e8b98f", hair: "#151515", hairStyle: "long", shirt: "#27c46b", pants: "#146b3a", shoes: "#111", accessory: "glasses", accessoryColor: "#d02080",
+      bullet: "#d9a066", hp: 170, speed: 100, fireDelay: 0.3, bulletSpeed: 135, dmg: 1, subScale: 0.45, subEvery: 12, subBase: 2, subHp: 6, subFire: 3.2, specialEvery: 10 },
+    { id: "migo", name: "Migo's Mom", power: "guilt", move: "dash", w: 64, h: 80, build: 1.35, skirt: true, skin: "#f6d3b3", hair: "#f0d060", hairStyle: "curly", shirt: "#9a5cff", pants: "#5a2ca0", shoes: "#eee", accessory: "pearls", accessoryColor: "#ffffff",
+      bullet: "#a8501c", hp: 240, speed: 120, fireDelay: 1.6, bulletSpeed: 140, dmg: 1, subScale: 0.45, subEvery: 11, subBase: 3, subHp: 8, subFire: 3.5, specialEvery: 9 }
+  ]
+};
 
-function spawn() {
-  const el = document.createElement("div");
+/* =====================================================================
+   SETUP, HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id), W = CONFIG.W, H = CONFIG.H, PL = CONFIG.PLAYER, DF = CONFIG.DIFF;
+const cv = $('game'), cx = cv.getContext('2d'); cv.width = W; cv.height = H;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a);
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const cleanName = s => String(s).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 30);
+const sweep = (a, keep) => { let j = 0; for (let i = 0; i < a.length; i++) if (keep(a[i])) a[j++] = a[i]; a.length = j; };
+let S = 'menu', G = null, sel = 'nareg', last = 0, K = {}, touch = null, scale = 1;
+function resize() { scale = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px'; }
+addEventListener('resize', resize); resize();
 
-  el.className = "floaty";
-  el.textContent =
-    emojis[Math.floor(Math.random() * emojis.length)];
+/* ---- Audio (Web Audio, no files) ---- */
+let AC = null, muted = false;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'square', v = .05, slide = 0, delay = 0) {
+  if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
+}
+function noise(d, v = .15) {
+  if (muted) return; const a = ac(); if (!a) return; const n = a.sampleRate * d | 0, b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0);
+  for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(a.destination); s.start();
+}
+const SFX = {
+  shoot: () => tone(900, .06, 'square', .02, -500), hit: () => tone(240, .04, 'square', .03),
+  boom: () => { noise(.35, .18); tone(120, .3, 'sawtooth', .05, -90); }, hurt: () => { tone(180, .3, 'sawtooth', .1, -120); noise(.15, .15); },
+  boss: () => [200, 260, 330].forEach((f, i) => tone(f, .18, 'square', .06, 0, i * .12)), spawn: () => tone(500, .1, 'triangle', .05, 300),
+  over: () => [400, 300, 220, 150].forEach((f, i) => tone(f, .3, 'triangle', .1, 0, i * .25)), start: () => [330, 440, 660].forEach((f, i) => tone(f, .12, 'square', .06, 0, i * .08)),
+  heal: () => tone(600, .15, 'triangle', .07, 500), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'square', .07, 0, i * .12))
+};
+$('bmute').onclick = () => { muted = !muted; $('bmute').textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON'); };
 
-  el.style.left = Math.random() * 100 + "vw";
-  el.style.fontSize = (18 + Math.random() * 30) + "px";
-  el.style.animationDuration = (5 + Math.random() * 8) + "s";
-
-  document.body.appendChild(el);
-
-  setTimeout(() => el.remove(), 13000);
+/* =====================================================================
+   CHARACTER RENDERER (reads the appearance config, draws pixel-style people)
+   ===================================================================== */
+function person(c, L, x, y, s, t, flash) {
+  const w = L.w * s, h = L.h * s, B = w * (L.build || 1), top = y - h / 2, hh = h * .3, hw = w * .66, ty = top + hh, th = h * .36, ly = ty + th, lh = h * .34, sw = Math.sin(t * 8) * h * .025, lw = w * .26;
+  const R = (k, a, b, ww, hh2) => { c.fillStyle = k; c.fillRect(Math.round(a), Math.round(b), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh2))); };
+  R(L.pants, x - lw - w * .02, ly, lw, lh + sw); R(L.pants, x + w * .02, ly, lw, lh - sw);
+  R(L.shoes, x - lw - w * .05, ly + lh + sw - h * .04, lw + w * .05, h * .05); R(L.shoes, x + w * .02, ly + lh - sw - h * .04, lw + w * .05, h * .05);
+  R(L.shirt, x - B / 2, ty, B, th);
+  if (L.skirt) R(L.shirt, x - B * .62, ly - th * .1, B * 1.24, lh * .55);
+  R(L.skin, x - B / 2 - w * .13, ty + th * .05, w * .13, th * .75); R(L.skin, x + B / 2, ty + th * .05, w * .13, th * .75);
+  R(L.skin, x - hw / 2, top, hw, hh);
+  const hs = L.hairStyle, hc = L.hair;
+  if (hs !== 'bald') R(hc, x - hw / 2 - 1, top - hh * .08, hw + 2, hh * .32);
+  if (hs === 'long' || hs === 'bob') { const d = hs === 'long' ? hh * 1.5 : hh * .8; R(hc, x - hw / 2 - w * .06, top, w * .1, d); R(hc, x + hw / 2 - w * .04, top, w * .1, d); }
+  c.fillStyle = hc;
+  if (hs === 'curly') for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(x + i * hw * .2, top, hw * .14, 0, 7); c.fill(); }
+  if (hs === 'bun') { c.beginPath(); c.arc(x, top - hh * .18, hw * .24, 0, 7); c.fill(); }
+  if (L.accessory === 'beard') R(hc, x - hw / 2, top + hh * .62, hw, hh * .38);
+  const ey = top + hh * .5, ex = hw * .22, es = Math.max(2, hw * .15);
+  R('#fff', x - ex - es, ey, es * 1.6, es * 1.6); R('#fff', x + ex - es * .6, ey, es * 1.6, es * 1.6);
+  R('#111', x - ex - es * .4, ey + es * .3, es * .8, es * .9); R('#111', x + ex - es * .1, ey + es * .3, es * .8, es * .9);
+  if (L.skirt) { R('#300', x - ex - es, ey - es * .7, es * 1.8, es * .4); R('#300', x + ex - es * .6, ey - es * .7, es * 1.8, es * .4); R('#d0103a', x - hw * .2, top + hh * .78, hw * .4, hh * .1); }
+  else R('#7a2a2a', x - hw * .15, top + hh * .78, hw * .3, hh * .07);
+  const a = L.accessory, ak = L.accessoryColor || '#222';
+  if (a === 'glasses' || a === 'sunglasses') { c.strokeStyle = ak; c.lineWidth = Math.max(1, s); c.strokeRect(x - ex - es * 1.3, ey - es * .3, es * 2.4, es * 2.2); c.strokeRect(x + ex - es * .9, ey - es * .3, es * 2.4, es * 2.2); if (a === 'sunglasses') { R(ak, x - ex - es * 1.3, ey - es * .3, es * 2.4, es * 2.2); R(ak, x + ex - es * .9, ey - es * .3, es * 2.4, es * 2.2); } }
+  if (a === 'cap') { R(ak, x - hw / 2 - 1, top - hh * .12, hw + 2, hh * .32); R(ak, x + hw * .1, top + hh * .1, hw * .6, hh * .1); }
+  if (a === 'rollers') for (let i = -1; i <= 1; i++) R(ak, x + i * hw * .28 - hw * .08, top - hh * .24, hw * .16, hh * .24);
+  if (a === 'pearls') { c.fillStyle = ak; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(x + i * w * .09, ty + h * .02 + Math.abs(i) * h * .008, Math.max(1.5, w * .035), 0, 7); c.fill(); } }
+  if (flash) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x - B * .65, top - hh * .3, B * 1.3, h * 1.3); }
 }
 
-setInterval(spawn, 350);
-
-// Mouse sparkle
-document.addEventListener("mousemove", e => {
-  const cursor = document.getElementById("cursor");
-  cursor.style.left = e.clientX + 15 + "px";
-  cursor.style.top = e.clientY + 15 + "px";
+/* =====================================================================
+   MENU: character previews, leaderboard loading
+   ===================================================================== */
+const prevs = {};
+Object.keys(CONFIG.CHARACTERS).forEach(k => {
+  const L = CONFIG.CHARACTERS[k], b = document.createElement('button'); b.className = 'cc' + (k === sel ? ' sel' : ''); b.dataset.k = k;
+  const c = document.createElement('canvas'); c.width = 120; c.height = 150; b.appendChild(c); b.appendChild(document.createTextNode(L.name));
+  b.onclick = () => { sel = k; document.querySelectorAll('.cc').forEach(e => e.classList.toggle('sel', e === b)); tone(660, .06, 'square', .04); };
+  $('chars').appendChild(b); prevs[k] = c.getContext('2d');
 });
+try { $('uname').value = localStorage.getItem('mi_name') || ''; } catch (e) {}
 
-// Click explosion
-document.addEventListener("click", e => {
-  for (let i = 0; i < 8; i++) {
-    const s = document.createElement("div");
+async function fetchBoard(me) {  // returns unique players (best run each), ranked; paginates until needed
+  const { url, key, table } = CONFIG.SUPABASE, seen = new Map(), PG = 1000, ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+  try {
+    for (let off = 0; off < 50000; off += PG) {
+      const r = await fetch(`${url}/rest/v1/${table}?select=username,character,score,survival_time&order=survival_time.asc,score.desc&limit=${PG}&offset=${off}`, { headers: { apikey: key }, signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const rows = await r.json();
+      for (const x of rows) { const k = String(x.username).trim().toLowerCase(); if (!seen.has(k)) seen.set(k, x); }
+      if (rows.length < PG || (seen.size >= 3 && (!me || seen.has(me)))) break;
+    }
+  } finally { clearTimeout(to); }
+  return [...seen.entries()];
+}
+function renderBoard(el, list, state) {
+  el.textContent = '';
+  if (state) { el.textContent = state; return; }
+  if (!list.length) { el.textContent = 'No scores yet. Be the first!'; return; }
+  list.slice(0, 3).forEach(([, x], i) => {
+    const r = document.createElement('div'); r.className = 'row r' + (i + 1);
+    [`#${i + 1}`, x.username, (CONFIG.CHARACTERS[x.character] || { name: x.character }).name, x.score, fmt(x.survival_time)].forEach(t => { const s = document.createElement('span'); s.textContent = t; r.appendChild(s); });
+    el.appendChild(r);
+  });
+}
+async function loadBoard(el, me) {
+  renderBoard(el, [], 'Loading leaderboard...');
+  try { const l = await fetchBoard(me); renderBoard(el, l); return l; }
+  catch (e) { renderBoard(el, [], 'Leaderboard unavailable right now. You can still play!'); return null; }
+}
 
-    s.textContent = "✨";
-    s.style.cssText = `
-      position:fixed;
-      left:${e.clientX}px;
-      top:${e.clientY}px;
-      z-index:20;
-      pointer-events:none;
-      font-size:25px;
-      transition:all .8s ease-out;
-    `;
+/* =====================================================================
+   GAME STATE
+   ===================================================================== */
+const mins = () => Math.max(0, G.bossNo - 1) * 1.5, /* pattern-size tier: 0 / 1.5 / 3 for moms 1 / 2 / 3 */ mul = () => 1, level = () => Math.max(1, G.bossNo), enr = b => b.hp < b.max * DF.enrageAt ? DF.enrageFire : 1;
+function newGame() {
+  G = { id: Math.random(), name: cleanName($('uname').value), char: sel, t: 0, score: 0, hp: PL.hp, inv: 0, x: W / 2, y: H - 90, vx: 0, vy: 0, cd: 0, b: [], eb: [], bosses: [], subs: [], parts: [], lasers: [], drops: [],
+    bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
+}
+function show(id) { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === id)); $('bpause').style.display = id === 'none' ? 'block' : 'none'; }
+function startGame() {
+  const n = cleanName($('uname').value);
+  if (!n) { $('uerr').textContent = 'Enter a username first!'; $('uname').focus(); return; }
+  $('uerr').textContent = ''; try { localStorage.setItem('mi_name', n); } catch (e) {}
+  ac(); K = {}; newGame(); S = 'play'; show('none'); SFX.start();
+}
+function toMenu() { S = 'menu'; G = null; show('menu'); loadBoard($('lb1')); }
+function pause(on) { if (on && S === 'play' && !G.dead) { S = 'pause'; K = {}; touch = null; show('pause'); $('bpause').style.display = 'none'; } else if (!on && S === 'pause') { S = 'play'; show('none'); } }
 
-    document.body.appendChild(s);
+/* ---- Enemy patterns: shoot() = normal attack, special() = special attack, sub() = Sub Mom attack ---- */
+const aim = (x, y) => Math.atan2(G.y - y, G.x - x), bspd = c => c.bulletSpeed * mul('bullet'), bdmg = c => c.dmg;
+function EB(x, y, a, sp, c, o) { if (G.eb.length > 700) return; G.eb.push(Object.assign({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 5, rot: 0, life: 9, kind: 'ball', col: c.bullet, dmg: bdmg(c) }, o)); }
+const PAT = {
+  slippers: { // Carl's Mom: fans of spinning slippers; special = slipper rain from the sky
+    shoot(b) { const c = b.c, n = 3 + Math.min(4, Math.floor(mins() / 1.5)), a0 = aim(b.x, b.y + 30); for (let i = 0; i < n; i++) EB(b.x, b.y + 30, a0 + (i - (n - 1) / 2) * .22, bspd(c), c, { kind: 'slip', r: 8 }); },
+    special(b) { const c = b.c, n = 12 + Math.floor(mins() * 4); for (let i = 0; i < n; i++) EB(rnd(10, W - 10), -10 - Math.random() * 380, Math.PI / 2, bspd(c) * .9, c, { kind: 'slip', r: 8 }); },
+    sub(s) { EB(s.x, s.y, aim(s.x, s.y), bspd(s.c) * .8, s.c, { kind: 'slip', r: 6 }); } },
+  spoons: { // Charbel's Mom: rotating spoon spirals; special = double expanding rings
+    shoot(b) { const c = b.c, arms = 2 + Math.min(4, Math.floor(mins() / 2)); b.ang += .33; for (let k = 0; k < arms; k++) EB(b.x, b.y + 30, b.ang + k * 6.283 / arms, bspd(c), c, { kind: 'spoon', r: 6 }); },
+    special(b) { const c = b.c, n = 20 + Math.floor(mins() * 3), o = Math.random() * 6; for (let i = 0; i < n; i++) { EB(b.x, b.y + 30, o + i * 6.283 / n, bspd(c) * 1.1, c, { kind: 'spoon', r: 6 }); EB(b.x, b.y + 30, o + (i + .5) * 6.283 / n, bspd(c) * .7, c, { kind: 'spoon', r: 6 }); } },
+    sub(s) { s.ang = (s.ang || 0) + .5; for (let k = 0; k < 4; k++) EB(s.x, s.y, s.ang + k * 1.571, bspd(s.c) * .8, s.c, { kind: 'spoon', r: 5 }); } },
+  guilt: { // Migo's Mom: homing meatballs of guilt; special = telegraphed guilt-trip lasers
+    shoot(b) { const c = b.c, n = 1 + Math.floor(mins() / 2); for (let i = 0; i < n; i++) EB(b.x, b.y + 30, aim(b.x, b.y) + (i - (n - 1) / 2) * .5, bspd(c), c, { r: 8, home: 1.6, life: 5 }); },
+    special(b) { const n = Math.min(3, 1 + Math.floor(mins() / 2)); for (let i = 0; i < n; i++) G.lasers.push({ x: clamp(G.x + (i - (n - 1) / 2) * 110, 30, W - 30), t: 0, warn: 1.5, dur: .45, w: 34 }); SFX.spawn(); },
+    sub(s) { EB(s.x, s.y, aim(s.x, s.y), bspd(s.c) * .7, s.c, { r: 6, home: 1.2, life: 4 }); } }
+};
+function spawnBoss() {
+  const c = CONFIG.MOMS[G.bossNo % CONFIG.MOMS.length]; G.bossNo++; const hp = c.hp * mul('hp');
+  G.bosses.push({ c, x: W / 2, y: -110, w: c.w, h: c.h, hp, max: hp, t: 0, tx: W / 2, dw: 0, shoot: 1.4, sub: c.subEvery * .4, spec: c.specialEvery, ang: 0, flash: 0, enter: true });
+  G.banner = 2.4; G.bannerT = 'LEVEL ' + G.bossNo + ': ' + c.name.toUpperCase(); SFX.boss();
+}
+function spawnSubs(b) {
+  const c = b.c, n = c.subBase; SFX.spawn();
+  for (let i = 0; i < n && G.subs.length < DF.maxSubs; i++) { const hp = c.subHp * mul('subHp'); G.subs.push({ c, x: b.x, y: b.y, w: c.w * c.subScale, h: c.h * c.subScale, hp, hx: rnd(40, W - 40), hy: rnd(170, 360), t: Math.random() * 6, flash: 0, shoot: rnd(.8, c.subFire), rt: 0 }); }
+}
+function boom(x, y, col, n, spd = 170) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = rnd(30, spd); G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(.3, .8), max: .8, col: Math.random() < .5 ? col : '#ffe14d', sz: rnd(2, 5) }); } }
+function hurtPlayer(d) {
+  if (G.inv > 0 || G.dead || G.won) return; G.hp -= d; G.inv = PL.invuln; G.shake = .3; G.hurt = .25; SFX.hurt(); boom(G.x, G.y, '#fff', 18);
+  if (G.hp <= 0) { G.hp = 0; G.dead = true; G.dy = 1.3; boom(G.x, G.y, '#ff3df0', 60, 260); SFX.over(); }
+}
+function killSub(s) { G.score += CONFIG.SCORE.sub; boom(s.x, s.y, s.c.shirt, 16); if (G.boomT <= 0) { SFX.boom(); G.boomT = .08; } if (Math.random() < PL.dropChance) G.drops.push({ x: s.x, y: s.y }); }
 
-    const angle = Math.random() * Math.PI * 2;
-    const distance = 40 + Math.random() * 100;
+/* =====================================================================
+   UPDATE
+   ===================================================================== */
+function update(dt) {
+  const g = G; g.shake -= dt; g.hurt -= dt; g.banner -= dt; g.boomT -= dt; g.sfxT -= dt;
+  if (!g.dead && !g.won) {
+    g.t += dt; g.sc += dt; if (g.sc >= 1) { g.sc -= 1; g.score += CONFIG.SCORE.perSecond; }
+    
+    g.inv -= dt; g.cd -= dt;
+    let ax = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), ay = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0);
+    if (ax && ay) { ax *= .7071; ay *= .7071; }
+    const k = Math.min(1, dt * 14); g.vx += (ax * PL.speed - g.vx) * k; g.vy += (ay * PL.speed - g.vy) * k; g.x += g.vx * dt; g.y += g.vy * dt;
+    const L = CONFIG.CHARACTERS[g.char]; g.x = clamp(g.x, L.w, W - L.w); g.y = clamp(g.y, 200, H - L.h / 2 - 8);
+    if ((K.Space || touch) && g.cd <= 0) { g.cd = PL.fireDelay; g.b.push({ x: g.x, y: g.y + L.h * .19, vy: -PL.bulletSpeed }); if (g.sfxT <= 0) { SFX.shoot(); g.sfxT = .09; } }
+    if (!g.bosses.length) { g.nextBoss -= dt; if (g.nextBoss <= 0) spawnBoss(); }
+  } else if ((g.dy -= dt) <= 0 && S === 'play') showOver();
+  // player bullets
+  sweep(g.b, b => { b.y += b.vy * dt; if (b.y < -10) return false;
+    for (const e of g.bosses) if (!e.enter && Math.abs(b.x - e.x) < e.w * .4 + 3 && Math.abs(b.y - e.y) < e.h * .46 + 3) { e.hp -= PL.damage; e.flash = .06; if (g.sfxT <= 0) { SFX.hit(); g.sfxT = .05; } boom(b.x, b.y, '#fff', 2, 60); return false; }
+    for (const s of g.subs) if (Math.abs(b.x - s.x) < s.w * .5 + 3 && Math.abs(b.y - s.y) < s.h * .5 + 3) { s.hp -= PL.damage; s.flash = .06; boom(b.x, b.y, '#fff', 2, 60); return false; }
+    return true; });
+  // subs
+  sweep(g.subs, s => { s.t += dt; s.flash -= dt; if (s.hp <= 0) { killSub(s); return false; }
+    const v = 70 * mul('speed'); s.x += clamp(s.hx - s.x, -v * dt, v * dt); s.y += clamp(s.hy - s.y, -v * dt, v * dt) + Math.sin(s.t * 3) * .4;
+    if (Math.abs(s.hx - s.x) < 4 && Math.random() < dt * .6) { s.hx = rnd(40, W - 40); s.hy = rnd(170, 360); }
+    if (!g.dead && (s.shoot -= dt) <= 0) { s.shoot = s.c.subFire / mul('fire') * rnd(.8, 1.2); PAT[s.c.power].sub(s); }
+    return true; });
+  // bosses
+  sweep(g.bosses, b => {
+    const c = b.c, sp = c.speed * mul('speed'); b.t += dt; b.flash -= dt;
+    if (b.hp <= 0) { G.score += CONFIG.SCORE.boss; boom(b.x, b.y, c.shirt, 90, 300); SFX.boom(); G.shake = .5; G.subs.forEach(s => { G.score += CONFIG.SCORE.sub >> 1; boom(s.x, s.y, c.shirt, 10); }); G.subs.length = 0; G.eb.length = 0; G.lasers.length = 0; G.nextBoss = 2; G.hp = Math.min(PL.hp, G.hp + DF.healOnKill); G.banner = 2; G.bannerT = 'MOM DEFEATED!'; if (G.bossNo >= CONFIG.MOMS.length) { G.won = true; G.dy = 2.2; G.bannerT = 'ALL MOMS DEFEATED!'; SFX.win(); } return false; }
+    if (b.enter) { b.y += 130 * dt; if (b.y >= 115) b.enter = false; return true; }
+    if (c.move === 'sine') { b.x = W / 2 + Math.sin(b.t * sp / 70) * (W / 2 - b.w / 2 - 8); b.y = 115 + Math.sin(b.t * 1.3) * 22; }
+    else if (c.move === 'orbit') { b.x = W / 2 + Math.cos(b.t * sp / 75) * 150; b.y = 130 + Math.sin(b.t * sp / 75) * 45; }
+    else { if ((b.dw -= dt) <= 0) { b.tx = rnd(60, W - 60); b.dw = rnd(1, 2); } b.x += clamp(b.tx - b.x, -sp * 2.6 * dt, sp * 2.6 * dt); b.y = 115 + Math.sin(b.t * 2) * 12; }
+    if (g.dead) return true;
+    if ((b.shoot -= dt) <= 0) { b.shoot = c.fireDelay / enr(b); PAT[c.power].shoot(b); }
+    if ((b.spec -= dt) <= 0) { b.spec = c.specialEvery / enr(b); PAT[c.power].special(b); }
+    if ((b.sub -= dt) <= 0) { b.sub = c.subEvery / mul('special'); spawnSubs(b); }
+    return true; });
+  // enemy bullets
+  const L2 = CONFIG.CHARACTERS[g.char], pr = PL.hitRadius, py = g.y - L2.h * .05;
+  sweep(g.eb, b => { b.life -= dt; b.rot += dt * 12;
+    if (b.home) { let a = Math.atan2(b.vy, b.vx), d = Math.atan2(G.y - b.y, G.x - b.x) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); a += clamp(d, -b.home * dt, b.home * dt); const sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.life <= 0 || b.x < -30 || b.x > W + 30 || b.y < -420 || b.y > H + 30) return false;
+    if (!g.dead && (b.x - g.x) ** 2 + (b.y - py) ** 2 < (b.r + pr) ** 2) { hurtPlayer(b.dmg); return false; }
+    return true; });
+  // lasers
+  sweep(g.lasers, l => { l.t += dt; if (l.t < l.warn) l.x += clamp(G.x - l.x, -110 * dt, 110 * dt); else if (l.t < l.warn + l.dur) { if (!g.dead && Math.abs(g.x - l.x) < l.w / 2 + pr) hurtPlayer(1); } else return false; return true; });
+  // heart drops
+  sweep(g.drops, d => { d.y += 80 * dt; if (!g.dead && Math.abs(d.x - g.x) < 22 && Math.abs(d.y - g.y) < 30) { g.hp = Math.min(PL.hp, g.hp + 1); SFX.heal(); boom(d.x, d.y, '#ff4d6d', 10, 90); return false; } return d.y < H + 20; });
+  updParts(dt);
+}
+function updParts(dt) { sweep(G.parts, p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .98; p.vy *= .98; return p.life > 0; }); }
 
-    requestAnimationFrame(() => {
-      s.style.transform =
-        `translate(${Math.cos(angle)*distance}px,
-        ${Math.sin(angle)*distance}px) scale(0)`;
-      s.style.opacity = 0;
-    });
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(.3, 1.6) }));
+function drawBg(dt) {
+  cx.fillStyle = '#06020f'; cx.fillRect(0, 0, W, H);
+  for (const s of stars) { s.y += s.z * 40 * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } cx.fillStyle = s.z > 1 ? '#fff' : s.z > .8 ? '#8ff' : '#a6f'; cx.fillRect(s.x, s.y, s.z > 1 ? 2 : 1, s.z > 1 ? 3 : 2); }
+}
+function drawEB(b) {
+  cx.save(); cx.translate(b.x, b.y);
+  if (b.kind === 'slip') { cx.rotate(b.rot); cx.fillStyle = b.col; cx.fillRect(-9, -4, 18, 8); cx.fillStyle = '#fff'; cx.fillRect(-9, -4, 6, 8); }
+  else if (b.kind === 'spoon') { cx.rotate(Math.atan2(b.vy, b.vx) - Math.PI / 2); cx.fillStyle = b.col; cx.fillRect(-2, -12, 4, 12); cx.beginPath(); cx.ellipse(0, 4, 5, 7, 0, 0, 7); cx.fill(); }
+  else { cx.fillStyle = b.col; cx.beginPath(); cx.arc(0, 0, b.r, 0, 7); cx.fill(); cx.globalAlpha = .3; cx.beginPath(); cx.arc(0, 0, b.r + 4, 0, 7); cx.fill(); }
+  cx.restore();
+}
+function render(dt) {
+  drawBg(dt);
+  if (S === 'menu') { for (const k in prevs) { const c = prevs[k], L = CONFIG.CHARACTERS[k], sc = Math.min(120 / L.h, 60 / L.w) * (k === sel ? 1.0 : .9); c.clearRect(0, 0, 120, 150); person(c, L, 60, 75 + Math.sin(last / 300) * 2, sc * (L.h * sc > 140 ? .9 : 1.15), last / 1000, false); } return; }
+  const g = G; cx.save(); if (g.shake > 0) cx.translate(rnd(-5, 5), rnd(-5, 5));
+  g.drops.forEach(d => { cx.fillStyle = '#ff4d6d'; cx.font = 'bold 22px monospace'; cx.textAlign = 'center'; cx.fillText('♥', d.x, d.y); });
+  g.lasers.forEach(l => { if (l.t < l.warn) { cx.strokeStyle = (l.t * 10 | 0) % 2 ? '#ff3d3d' : '#ff9a9a'; cx.lineWidth = 2; cx.setLineDash([8, 8]); cx.beginPath(); cx.moveTo(l.x, 60); cx.lineTo(l.x, H); cx.stroke(); cx.setLineDash([]); }
+    else { cx.fillStyle = 'rgba(255,60,200,.35)'; cx.fillRect(l.x - l.w, 60, l.w * 2, H); cx.fillStyle = '#ff3df0'; cx.fillRect(l.x - l.w / 2, 60, l.w, H); cx.fillStyle = '#fff'; cx.fillRect(l.x - 4, 60, 8, H); } });
+  cx.fillStyle = '#fff'; g.b.forEach(b => { cx.globalAlpha = .3; cx.fillRect(b.x - 5, b.y - 8, 10, 22); cx.globalAlpha = 1; cx.fillRect(b.x - 2, b.y - 8, 4, 16); });
+  g.subs.forEach(s => person(cx, s.c, s.x, s.y, s.c.subScale, s.t, s.flash > 0));
+  g.bosses.forEach(b => { cx.fillStyle = 'rgba(255,61,240,.12)'; cx.beginPath(); cx.arc(b.x, b.y, b.w * .8, 0, 7); cx.fill(); person(cx, b.c, b.x, b.y, 1, b.t, b.flash > 0); });
+  g.eb.forEach(drawEB);
+  if (!g.dead && (g.inv <= 0 || (g.inv * 14 | 0) % 2)) person(cx, CONFIG.CHARACTERS[g.char], g.x, g.y, 1, g.t * (Math.abs(g.vx) + Math.abs(g.vy) > 30 ? 1.2 : 0), false);
+  g.parts.forEach(p => { cx.globalAlpha = clamp(p.life / p.max, 0, 1); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.sz, p.sz); }); cx.globalAlpha = 1;
+  cx.restore();
+  if (g.hurt > 0) { cx.fillStyle = `rgba(255,0,60,${g.hurt * 1.2})`; cx.fillRect(0, 0, W, H); }
+  hud();
+}
+function hud() {
+  const g = G, nm = g.name.length > 12 ? g.name.slice(0, 11) + '…' : g.name; cx.textBaseline = 'top'; cx.font = 'bold 13px "Courier New",monospace';
+  cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(0, 0, W, 58);
+  cx.textAlign = 'left'; cx.fillStyle = '#3df0ff'; cx.fillText(nm + ' [' + CONFIG.CHARACTERS[g.char].name + ']', 8, 6);
+  cx.textAlign = 'right'; cx.fillStyle = '#ffe14d'; cx.fillText('SCORE ' + g.score, W - 8, 6);
+  cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.fillText('TIME ' + fmt(g.t), 8, 24);
+  cx.textAlign = 'center'; cx.fillStyle = '#ff3df0'; cx.fillText('LEVEL ' + level() + '/' + CONFIG.MOMS.length, W / 2, 24);
+  cx.textAlign = 'right'; cx.fillStyle = '#fff'; cx.fillText('HP', W - 8 - PL.hp * 14, 24);
+  for (let i = 0; i < PL.hp; i++) { cx.fillStyle = i < g.hp ? '#ff4d6d' : '#401020'; cx.fillRect(W - 8 - (PL.hp - i) * 14 + 4, 24, 11, 12); }
+  const b = g.bosses[0];
+  if (b) { cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.fillText(b.c.name.toUpperCase(), 8, 41); cx.fillStyle = '#300'; cx.fillRect(150, 42, W - 158, 10); cx.fillStyle = '#ff3df0'; cx.fillRect(150, 42, (W - 158) * clamp(b.hp / b.max, 0, 1), 10); cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(150.5, 42.5, W - 159, 9); }
+  if (g.banner > 0) { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 26px "Courier New",monospace'; cx.globalAlpha = clamp(g.banner, 0, 1); cx.fillStyle = '#000'; cx.fillText(g.bannerT, W / 2 + 3, H / 2 - 117); cx.fillStyle = '#ffe14d'; cx.fillText(g.bannerT, W / 2, H / 2 - 120); cx.globalAlpha = 1; }
+}
 
-    setTimeout(() => s.remove(), 900);
-  }
+/* =====================================================================
+   GAME OVER + LEADERBOARD SUBMISSION
+   ===================================================================== */
+function showOver() {
+  S = 'over'; const g = G; $('gname').textContent = g.name + ' (' + CONFIG.CHARACTERS[g.char].name + ')'; $('gscore').textContent = g.score; $('gtime').textContent = fmt(g.t);
+  $('otitle').textContent = g.won ? 'YOU WIN!' : 'GAME OVER'; $('grank').textContent = ''; $('gstat').textContent = ''; $('bretry').style.display = 'none'; show('over');
+  if (g.won) submit(g); else { $('gstat').textContent = 'You fell on level ' + level() + '/' + CONFIG.MOMS.length + '. Beat all 3 moms to join the leaderboard!'; loadBoard($('lb2')); }
+}
+async function submit(g) {  // one successful insert per session; client-side checks are NOT anti-cheat
+  if (g.submitted || g.submitting) return; g.submitting = true; $('bretry').style.display = 'none'; $('gstat').textContent = 'Saving your score...'; renderBoard($('lb2'), [], 'Loading leaderboard...');
+  const me = g.name.toLowerCase(), body = { username: cleanName(g.name), character: g.char, score: Math.max(0, Math.floor(g.score)), survival_time: Math.max(0, Math.floor(g.t)) };
+  try {
+    if (!body.username || !CONFIG.CHARACTERS[body.character] || !Number.isFinite(body.score) || !Number.isFinite(body.survival_time)) throw new Error('invalid');
+    const { url, key, table } = CONFIG.SUPABASE, r = await fetch(`${url}/rest/v1/${table}`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    g.submitted = true; if (G === g) $('gstat').textContent = 'Score saved to the global leaderboard!';
+    const list = await fetchBoard(me); if (G !== g) return; renderBoard($('lb2'), list);
+    const i = list.findIndex(e => e[0] === me); $('grank').textContent = i < 0 ? '' : i < 3 ? 'You are #' + (i + 1) + ' in the world!' : 'Your best global rank: #' + (i + 1);
+  } catch (e) {
+    if (G === g) { $('gstat').textContent = 'Could not save your score (offline or database unavailable).'; $('bretry').style.display = ''; loadBoard($('lb2')); }
+  } finally { g.submitting = false; }
+}
+
+/* =====================================================================
+   INPUT + MAIN LOOP (single requestAnimationFrame loop for the whole page)
+   ===================================================================== */
+const GK = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+addEventListener('keydown', e => {
+  if (e.code === 'Escape') { if (S === 'play') pause(true); else if (S === 'pause') pause(false); return; }
+  if (e.target.tagName === 'INPUT') { if (e.code === 'Enter' && S === 'menu') startGame(); return; }
+  if (GK.includes(e.code) && (S === 'play' || S === 'pause')) { e.preventDefault(); K[e.code] = true; }
 });
-</script>
+addEventListener('keyup', e => { K[e.code] = false; });
+addEventListener('blur', () => { K = {}; if (S === 'play') pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S === 'play') pause(true); });
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || S !== 'play') return; touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); ac(); });
+cv.addEventListener('pointermove', e => { if (!touch || e.pointerId !== touch.id || S !== 'play' || G.dead) return; G.x += (e.clientX - touch.x) / scale * 1.3; G.y += (e.clientY - touch.y) / scale * 1.3; touch.x = e.clientX; touch.y = e.clientY; });
+['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if (touch && e.pointerId === touch.id) touch = null; }));
+$('bstart').onclick = startGame; $('brestart').onclick = startGame; $('bmenu1').onclick = toMenu; $('bmenu2').onclick = toMenu;
+$('bresume').onclick = () => pause(false); $('bpause').onclick = () => pause(true); $('bretry').onclick = () => G && submit(G);
 
-</body>
-</html>
+function loop(ts) {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+  if (S === 'play') update(dt); else if (S === 'over' && G) updParts(dt);
+  if (S !== 'pause') render(dt);
+}
+loadBoard($('lb1')); requestAnimationFrame(loop);
+</script></body></html>
