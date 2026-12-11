@@ -66,7 +66,7 @@ input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;backgr
 <button class="btn big" id="bstart">START GAME</button>
 <h2>TOP MOM SLAYERS</h2><p class="dim">Score = kills + win bonus + speed bonus. Win or lose, you make the board.</p><div id="lb1" class="lb"></div>
 <h2>HOW TO PLAY</h2>
-<p class="dim">Move: WASD / arrows. Shoot: hold SPACE. Rocket: E, Shift or click. Pause: ESC.<br>Mobile: drag to move and auto-fire; tap a 2nd finger for a rocket.<br>Beat Carl's, Charbel's, then Migo's mom. Sub Moms drop power-ups: <b>&hearts;</b> heart, <b>R</b> one-shot bazooka (huge blast, wipes bullets), <b>S</b> shield, <b>3</b> triple shot. Moms also drop a bazooka when half beaten.</p>
+<p class="dim">Move: WASD / arrows. Shoot: hold SPACE. Rocket: E, Shift or click. Pause: ESC.<br>Mobile: drag to move and auto-fire; tap a 2nd finger for a rocket.<br>Beat Carl's, Charbel's, then Migo's mom. Sub Moms drop power-ups: <b>&hearts;</b> heart, <b>R</b> one-shot bazooka (huge blast, wipes bullets), <b>S</b> shield, <b>3</b> triple shot. Moms also drop a bazooka when half beaten.<br>Jawad only: press <b>Q</b> or <b>F</b> to send his drone (8s of weak auto-aimed fire, then a 20s cooldown; it launches itself on touch screens).</p>
 </div></section>
 
 <section id="over" class="scr"><div class="panel">
@@ -89,6 +89,7 @@ const CONFIG = {
   W: 480, H: 720,
   PLAYER: { hp: 8, speed: 300, fireDelay: 0.10, bulletSpeed: 640, damage: 1, invuln: 1.8, hitRadius: 5, dropChance: 0.3 },
   SCORE:  { sub: 100, boss: 1000, perSecond: 0, win: 2000, par: 300, perSec: 20 },
+  DRONE: { time: 8, cooldown: 20, fireDelay: .28, damage: .6, bulletSpeed: 520 }, // Jawad: drone adds ~2 dps for 8s every 20s; his own gun is 15% slower (fireMul)
   POWER: { w: { heart: 34, rocket: 14, shield: 20, triple: 32 }, bossDrop: 'rocket', rocketDmg: 30, rocketSubDmg: 20, rocketR: 100, maxRockets: 3, shieldT: 12, tripleT: 10 },
 
   DIFF: {
@@ -100,7 +101,9 @@ const CONFIG = {
 
   CHARACTERS: {
     nareg: { name: "Nareg", w: 28, h: 62, build: 0.6, skin: "#e0ac84", hair: "#101010", hairStyle: "buzz", shirt: "#f1f5f9", jacket: "#172554", trim: "#38bdf8", pants: "#171c28", shoes: "#ffffff", accessory: "none", accessoryColor: "#111827" },
-    jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc" }
+    jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc" },
+    // shirtImage = image URL, a file next to this page (e.g. "shirt.png") or a data: URI. shirtFit frames it on the chest (zoom 1 = fills the shirt, x/y move it, -1..1).
+    jawad: { name: "Jawad", w: 42, h: 104, build: 1.25, torso: .44, skin: "#c98f63", hair: "#0d0907", hairStyle: "wild", shirt: "#3a3f4b", pants: "#2b2f3a", shoes: "#1a1a1a", accessory: "beard", accessoryColor: "#0d0907", drone: true, fireMul: 1.15, shirtImage: "shirt_wide.png", shirtFit: { zoom: 1.5, x: 0, y: 0 }, shirtImg: true }
   },
 
   MOMS: [
@@ -144,12 +147,14 @@ const SFX = {
 };
 $('bmute').onclick = () => { muted = !muted; $('bmute').textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON'); };
 
+const SHIRT = { img: null, zoom: 1, ox: 0, oy: 0 };
+function shirtFill(c, x, y, w, h) { const I = SHIRT.img; if (!I) return; const sc = Math.max(w / I.width, h / I.height) * SHIRT.zoom, dw = I.width * sc, dh = I.height * sc; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(I, x + (w - dw) / 2 + SHIRT.ox * w, y + (h - dh) / 2 + SHIRT.oy * h, dw, dh); c.restore(); }
 function person(c, L, x, y, s, t, flash) {
-  const w = L.w * s, h = L.h * s, B = w * (L.build || 1), top = y - h / 2, hh = h * .3, hw = w * .66, ty = top + hh, th = h * .36, ly = ty + th, lh = h * .34, sw = Math.sin(t * 8) * h * .025, lw = w * .26;
+  const w = L.w * s, h = L.h * s, B = w * (L.build || 1), top = y - h / 2, hh = h * .3, hw = w * .66, ty = top + hh, th = h * (L.torso || .36), ly = ty + th, lh = h * (.7 - (L.torso || .36)), sw = Math.sin(t * 8) * h * .025, lw = w * .26;
   const R = (k, a, b, ww, hh2) => { c.fillStyle = k; c.fillRect(Math.round(a), Math.round(b), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh2))); };
   R(L.pants, x - lw - w * .02, ly, lw, lh + sw); R(L.pants, x + w * .02, ly, lw, lh - sw);
   R(L.shoes, x - lw - w * .05, ly + lh + sw - h * .04, lw + w * .05, h * .05); R(L.shoes, x + w * .02, ly + lh - sw - h * .04, lw + w * .05, h * .05);
-  R(L.shirt, x - B / 2, ty, B, th);
+  R(L.shirt, x - B / 2, ty, B, th); if (L.shirtImg) shirtFill(c, x - B / 2, ty, B, th);
   if (L.skirt) R(L.shirt, x - B * .62, ly - th * .1, B * 1.24, lh * .55);
   R(L.skin, x - B / 2 - w * .13, ty + th * .05, w * .13, th * .75); R(L.skin, x + B / 2, ty + th * .05, w * .13, th * .75);
   if (L.jacket) {
@@ -168,7 +173,8 @@ function person(c, L, x, y, s, t, flash) {
   if (hs === 'curly-fade') { R('#40332e', x - hw / 2, top + hh * .24, hw * .12, hh * .19); R('#40332e', x + hw * .38, top + hh * .24, hw * .12, hh * .19); }
   if (hs === 'curly' || hs === 'curly-fade') for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(x + i * hw * .2, top, hw * .14, 0, 7); c.fill(); }
   if (hs === 'bun') { c.beginPath(); c.arc(x, top - hh * .18, hw * .24, 0, 7); c.fill(); }
-  if (L.accessory === 'beard') R(hc, x - hw / 2, top + hh * .62, hw, hh * .38);
+  if (hs === 'wild') { for (let i = -3; i <= 3; i++) { c.beginPath(); c.arc(x + i * hw * .2, top - hh * (.04 + (3 - Math.abs(i)) * .05), hw * .2, 0, 7); c.fill(); } R(hc, x - hw * .72, top, hw * .24, hh * 1.1); R(hc, x + hw * .48, top, hw * .24, hh * 1.1); }
+  if (L.accessory === 'beard') { const big = L.hairStyle === 'wild'; R(hc, x - hw / 2 - (big ? hw * .1 : 0), top + hh * (big ? .5 : .62), hw * (big ? 1.2 : 1), hh * .38 + (big ? th * .4 : 0)); }
   const ey = top + hh * .5, ex = hw * .22, es = Math.max(2, hw * .15);
   R('#fff', x - ex - es, ey, es * 1.6, es * 1.6); R('#fff', x + ex - es * .6, ey, es * 1.6, es * 1.6);
   R('#111', x - ex - es * .4, ey + es * .3, es * .8, es * .9); R('#111', x + ex - es * .1, ey + es * .3, es * .8, es * .9);
@@ -222,7 +228,7 @@ async function loadBoard(el, n = 5) {
 const mins = () => Math.max(0, G.bossNo - 1) * 1.5,   mul = () => 1, level = () => Math.max(1, G.bossNo), enr = b => b.hp < b.max * DF.enrageAt ? DF.enrageFire : 1;
 function newGame() {
   G = { id: Math.random(), name: cleanName($('uname').value), char: sel, t: 0, score: 0, hp: PL.hp, inv: 0, x: W / 2, y: H - 90, vx: 0, vy: 0, cd: 0, b: [], eb: [], bosses: [], subs: [], parts: [], lasers: [], drops: [],
-    rockets: 0, triple: 0, shield: 0, rk: [], fx: [], toast: '', toastT: 0, bonus: 0, final: 0, bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
+    dr: null, dcd: 0, rockets: 0, triple: 0, shield: 0, rk: [], fx: [], toast: '', toastT: 0, bonus: 0, final: 0, bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
 }
 function show(id) { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === id)); $('bpause').style.display = id === 'none' ? 'block' : 'none'; }
 function startGame() {
@@ -276,6 +282,8 @@ function fireRocket() { if (S !== 'play' || !G || G.dead || G.won || G.rockets <
 function explode(x, y) { const P = CONFIG.POWER, near = (e, k) => Math.hypot(e.x - x, e.y - y) < P.rocketR + k;
   G.bosses.forEach(e => { if (!e.enter && near(e, e.w * .5)) { e.hp -= P.rocketDmg; e.flash = .1; } }); G.subs.forEach(e => { if (near(e, e.w * .5)) e.hp -= P.rocketSubDmg; });
   sweep(G.eb, b => Math.hypot(b.x - x, b.y - y) > P.rocketR * 1.4); G.fx.push({ x, y, t: 0 }); G.shake = .35; boom(x, y, '#ffa62e', 50, 280); SFX.boom(); }
+const COARSE = matchMedia('(pointer:coarse)').matches;
+function launchDrone() { if (S !== 'play' || !G || G.dead || G.won || G.dr || G.dcd > 0 || !CONFIG.CHARACTERS[G.char].drone) return; G.dr = { t: CONFIG.DRONE.time, cd: .4, x: G.x, y: G.y - 20, aim: -Math.PI / 2 }; G.dcd = CONFIG.DRONE.cooldown; G.toast = 'DRONE DEPLOYED!'; G.toastT = 1.2; SFX.heal(); }
 function update(dt) {
   const g = G; g.shake -= dt; g.hurt -= dt; g.banner -= dt; g.boomT -= dt; g.sfxT -= dt;
   if (!g.dead && !g.won) {
@@ -286,19 +294,30 @@ function update(dt) {
     if (ax && ay) { ax *= .7071; ay *= .7071; }
     const k = Math.min(1, dt * 14); g.vx += (ax * PL.speed - g.vx) * k; g.vy += (ay * PL.speed - g.vy) * k; g.x += g.vx * dt; g.y += g.vy * dt;
     const L = CONFIG.CHARACTERS[g.char]; g.x = clamp(g.x, L.w, W - L.w); g.y = clamp(g.y, 200, H - L.h / 2 - 8);
-    if ((K.Space || touch) && g.cd <= 0) { g.cd = PL.fireDelay; const by = g.y + L.h * .19; if (g.triple > 0) [-1, 0, 1].forEach(i => g.b.push({ x: g.x + i * 9, y: by, vx: i * 80, vy: -PL.bulletSpeed })); else g.b.push({ x: g.x, y: by, vx: 0, vy: -PL.bulletSpeed }); if (g.sfxT <= 0) { SFX.shoot(); g.sfxT = .09; } }
+    if ((K.Space || touch) && g.cd <= 0) { g.cd = PL.fireDelay * (L.fireMul || 1); const by = g.y + L.h * .19; if (g.triple > 0) [-1, 0, 1].forEach(i => g.b.push({ x: g.x + i * 9, y: by, vx: i * 80, vy: -PL.bulletSpeed })); else g.b.push({ x: g.x, y: by, vx: 0, vy: -PL.bulletSpeed }); if (g.sfxT <= 0) { SFX.shoot(); g.sfxT = .09; } }
     if (!g.bosses.length) { g.nextBoss -= dt; if (g.nextBoss <= 0) spawnBoss(); }
   } else if ((g.dy -= dt) <= 0 && S === 'play') showOver();
 
-  sweep(g.b, b => { b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y < -10 || b.x < -10 || b.x > W + 10) return false;
+  sweep(g.b, b => { b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y < -10 || b.y > H + 10 || b.x < -10 || b.x > W + 10) return false;
     const y0 = Math.min(b.y, b.py) - 4, y1 = Math.max(b.y, b.py) + 4;
-    for (const e of g.bosses) if (!e.enter && hitE(e, b.x, y0, y1, 1)) { e.hp -= PL.damage; e.flash = .06; if (g.sfxT <= 0) { SFX.hit(); g.sfxT = .05; } boom(b.x, b.y, '#fff', 2, 60); return false; }
-    for (const s of g.subs) if (hitE(s, b.x, y0, y1, 1)) { s.hp -= PL.damage; s.flash = .06; boom(b.x, b.y, '#fff', 2, 60); return false; }
+    for (const e of g.bosses) if (!e.enter && hitE(e, b.x, y0, y1, 1)) { e.hp -= b.dmg || PL.damage; e.flash = .06; if (g.sfxT <= 0) { SFX.hit(); g.sfxT = .05; } boom(b.x, b.y, '#fff', 2, 60); return false; }
+    for (const s of g.subs) if (hitE(s, b.x, y0, y1, 1)) { s.hp -= b.dmg || PL.damage; s.flash = .06; boom(b.x, b.y, '#fff', 2, 60); return false; }
     return true; });
 
   sweep(g.rk, r => { r.t += dt; r.y -= (300 + r.t * 500) * dt; g.parts.push({ x: r.x + rnd(-3, 3), y: r.y + 14, vx: rnd(-20, 20), vy: rnd(40, 90), life: .35, max: .35, col: Math.random() < .5 ? '#ffa62e' : '#fff', sz: rnd(2, 4) });
     if (r.y < 70 || g.bosses.some(e => !e.enter && hitE(e, r.x, r.y - 10, r.y + 10, 4)) || g.subs.some(e => hitE(e, r.x, r.y - 10, r.y + 10, 4))) { explode(r.x, r.y); return false; } return true; });
 
+  // Jawad's drone: Q/F launches it (auto on touch); hovers beside him, auto-aims, weak shots, 8s up / 20s cooldown
+  { const Lc = CONFIG.CHARACTERS[g.char], D = CONFIG.DRONE;
+    if (Lc.drone && !g.dead) {
+      if (g.dcd > 0) g.dcd -= dt;
+      const tg = () => { let best = null, bd = 1e9; const o = g.dr || g; [...g.bosses.filter(e => !e.enter), ...g.subs].forEach(e => { const d2 = (e.x - o.x) ** 2 + (e.y - o.y) ** 2; if (d2 < bd) { bd = d2; best = e; } }); return best; };
+      if (!g.dr && g.dcd <= 0 && COARSE && tg()) launchDrone();
+      if (g.dr) { const d = g.dr, e = tg(); d.t -= dt; d.cd -= dt; d.x += (g.x + Math.sin(g.t * 1.6) * 52 - d.x) * Math.min(1, dt * 5); d.y += (g.y - 78 + Math.cos(g.t * 2.1) * 10 - d.y) * Math.min(1, dt * 5);
+        if (e) d.aim = Math.atan2(e.y - d.y, e.x - d.x);
+        if (d.cd <= 0 && e) { d.cd = D.fireDelay; g.b.push({ x: d.x, y: d.y, vx: Math.cos(d.aim) * D.bulletSpeed, vy: Math.sin(d.aim) * D.bulletSpeed, dmg: D.damage }); }
+        if (d.t <= 0) { boom(d.x, d.y, '#ffe14d', 10, 120); g.dr = null; } }
+    } }
   sweep(g.subs, s => { s.t += dt; s.flash -= dt; if (s.hp <= 0) { killSub(s); return false; }
     const v = 70 * mul('speed'); s.x += clamp(s.hx - s.x, -v * dt, v * dt); s.y += clamp(s.hy - s.y, -v * dt, v * dt) + Math.sin(s.t * 3) * .4;
     if (Math.abs(s.hx - s.x) < 4 && Math.random() < dt * .6) { s.hx = rnd(40, W - 40); s.hy = rnd(170, 360); }
@@ -355,15 +374,21 @@ function drawEB(b) {
   else { cx.fillStyle = b.col; cx.beginPath(); cx.arc(0, 0, b.r, 0, 7); cx.fill(); }
   cx.fillStyle = '#fff'; cx.globalAlpha = .9; cx.beginPath(); cx.arc(0, 0, 2, 0, 7); cx.fill(); cx.restore();
 }
+/* ---- Jawad's shirt image is set in the code: CONFIG.CHARACTERS.jawad.shirtImage ---- */
+{ const J = CONFIG.CHARACTERS.jawad, ft = J.shirtFit || {}; SHIRT.zoom = ft.zoom || 1; SHIRT.ox = ft.x || 0; SHIRT.oy = ft.y || 0;
+  if (J.shirtImage) { const im = new Image(); im.onerror = () => console.warn("Jawad's shirt image could not be loaded:", J.shirtImage);
+    im.onload = () => { const m = Math.min(1, 512 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, im.width * m | 0); c.height = Math.max(1, im.height * m | 0); const k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(im, 0, 0, c.width, c.height); SHIRT.img = c; SPR.clear(); };
+    im.src = J.shirtImage; } }
 function render(dt) {
   drawBg(dt);
-  if (S === 'menu') { for (const k in prevs) { const c = prevs[k], L = CONFIG.CHARACTERS[k], sc = Math.min(120 / L.h, 60 / L.w) * (k === sel ? 1.0 : .9); c.clearRect(0, 0, 120, 150); person(c, L, 60, 75 + Math.sin(last / 300) * 2, sc * (L.h * sc > 140 ? .9 : 1.15), last / 1000, false); } return; }
+  if (S === 'menu') { for (const k in prevs) { const c = prevs[k], L = CONFIG.CHARACTERS[k], sc = Math.min(120 / L.h, 60 / L.w) * (k === sel ? 1.0 : .9); c.clearRect(0, 0, 120, 150); person(c, L, 60, 78 + Math.sin(last / 300) * 2, sc * (L.h * sc > 140 ? .9 : 1.15), last / 1000, false); } return; }
   const g = G, L = CONFIG.CHARACTERS[g.char], py = g.y - L.h * .05; cx.save(); if (g.shake > 0) cx.translate(rnd(-5, 5), rnd(-5, 5));
   g.drops.forEach(d => { const P = POW[d.k], y = d.y + Math.sin(d.t * 6) * 3; cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .3; cx.fillStyle = P.c; cx.beginPath(); cx.arc(d.x, y, 21, 0, 7); cx.fill(); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1; cx.beginPath(); cx.arc(d.x, y, 13, 0, 7); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.stroke(); cx.fillStyle = '#000'; cx.font = 'bold 15px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(P.i, d.x, y + 1); });
   g.lasers.forEach(l => { if (l.t < l.warn) { cx.strokeStyle = (l.t * 10 | 0) % 2 ? '#ff3d3d' : '#ff9a9a'; cx.lineWidth = 2; cx.setLineDash([8, 8]); cx.beginPath(); cx.moveTo(l.x, 60); cx.lineTo(l.x, H); cx.stroke(); cx.setLineDash([]); }
     else { cx.fillStyle = 'rgba(255,60,200,.35)'; cx.fillRect(l.x - l.w, 60, l.w * 2, H); cx.fillStyle = '#ff3df0'; cx.fillRect(l.x - l.w / 2, 60, l.w, H); cx.fillStyle = '#fff'; cx.fillRect(l.x - 4, 60, 8, H); } });
   g.rk.forEach(r => { cx.fillStyle = '#ddd'; cx.fillRect(r.x - 3, r.y - 10, 6, 20); cx.fillStyle = '#ff5a3c'; cx.beginPath(); cx.moveTo(r.x - 3, r.y - 10); cx.lineTo(r.x, r.y - 19); cx.lineTo(r.x + 3, r.y - 10); cx.fill(); cx.fillStyle = '#ffa62e'; cx.fillRect(r.x - 6, r.y + 4, 3, 7); cx.fillRect(r.x + 3, r.y + 4, 3, 7); });
   cx.globalCompositeOperation = 'lighter'; g.b.forEach(b => { cx.globalAlpha = .3; cx.fillStyle = g.triple > 0 ? '#b6ff3d' : '#3df0ff'; cx.fillRect(b.x - 4, b.y - 10, 8, 26); cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.fillRect(b.x - 1.5, b.y - 8, 3, 16); }); cx.globalCompositeOperation = 'source-over';
+  if (g.dr) { const d = g.dr; cx.save(); cx.translate(d.x, d.y); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgba(255,225,77,.18)'; cx.beginPath(); cx.arc(0, 0, 22, 0, 7); cx.fill(); cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#2b2f3a'; cx.fillRect(-9, -4, 18, 8); cx.fillStyle = '#4a5160'; cx.fillRect(-16, -2, 32, 3); cx.fillStyle = 'rgba(200,220,255,.55)'; [-16, 16].forEach(x => { cx.beginPath(); cx.ellipse(x, -4, Math.abs(Math.sin(last / 18)) * 8 + 2, 2.5, 0, 0, 7); cx.fill(); }); cx.fillStyle = (last / 200 | 0) % 2 ? '#f33' : '#600'; cx.fillRect(-2, -1, 4, 3); cx.restore(); }
   g.subs.forEach(s => drawP(s.c, s.c.subScale, s.x, s.y, s.t, s.flash > 0));
   g.bosses.forEach(b => { cx.fillStyle = 'rgba(255,61,240,.12)'; cx.beginPath(); cx.arc(b.x, b.y, b.w * .8, 0, 7); cx.fill(); drawP(b.c, 1, b.x, b.y, b.t, b.flash > 0); });
   g.eb.forEach(drawEB);
@@ -389,7 +414,7 @@ function hud() {
   const b = g.bosses[0];
   if (b) { cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.fillText(b.c.name.toUpperCase(), 8, 41); cx.fillStyle = '#300'; cx.fillRect(150, 42, W - 158, 10); cx.fillStyle = '#ff3df0'; cx.fillRect(150, 42, (W - 158) * clamp(b.hp / b.max, 0, 1), 10); cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(150.5, 42.5, W - 159, 9); }
   cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.font = 'bold 12px "Courier New",monospace'; let hx = 8;
-  [[g.rockets > 0, 'BAZOOKA x' + g.rockets + (touch ? ' (2ND FINGER)' : ' [E/CLICK]'), '#ffa62e'], [g.triple > 0, 'TRIPLE ' + Math.ceil(g.triple) + 's', '#b6ff3d'], [g.shield > 0, 'SHIELD ' + Math.ceil(g.shield) + 's', '#3df0ff']].forEach(([on, t, c]) => { if (on) { cx.fillStyle = c; cx.fillText(t, hx, 60); hx += cx.measureText(t).width + 14; } });
+  [[g.rockets > 0, 'BAZOOKA x' + g.rockets + (touch ? ' (2ND FINGER)' : ' [E/CLICK]'), '#ffa62e'], [g.triple > 0, 'TRIPLE ' + Math.ceil(g.triple) + 's', '#b6ff3d'], [g.shield > 0, 'SHIELD ' + Math.ceil(g.shield) + 's', '#3df0ff'], [CONFIG.CHARACTERS[g.char].drone, g.dr ? 'DRONE ' + Math.ceil(g.dr.t) + 's' : g.dcd > 0 ? 'DRONE IN ' + Math.ceil(g.dcd) + 's' : COARSE ? 'DRONE AUTO' : 'DRONE READY [Q]', '#ffe14d']].forEach(([on, t, c]) => { if (on) { cx.fillStyle = c; cx.fillText(t, hx, 60); hx += cx.measureText(t).width + 14; } });
   if (g.toastT > 0) { cx.textAlign = 'center'; cx.globalAlpha = clamp(g.toastT, 0, 1); cx.fillStyle = '#fff'; cx.fillText(g.toast, g.x, g.y - 62); cx.globalAlpha = 1; }
   if (g.banner > 0) { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 26px "Courier New",monospace'; cx.globalAlpha = clamp(g.banner, 0, 1); cx.fillStyle = '#000'; cx.fillText(g.bannerT, W / 2 + 3, H / 2 - 117); cx.fillStyle = '#ffe14d'; cx.fillText(g.bannerT, W / 2, H / 2 - 120); cx.globalAlpha = 1; }
 }
@@ -420,6 +445,7 @@ const GK = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 
 addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (S === 'play') pause(true); else if (S === 'pause') pause(false); return; }
   if (e.target.tagName === 'INPUT') { if (e.code === 'Enter' && S === 'menu') startGame(); return; }
+  if (S === 'play' && !e.repeat && (e.code === 'KeyQ' || e.code === 'KeyF')) { e.preventDefault(); launchDrone(); return; }
   if (S === 'play' && !e.repeat && ['KeyE', 'KeyB', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { e.preventDefault(); fireRocket(); return; }
   if (GK.includes(e.code) && (S === 'play' || S === 'pause')) { e.preventDefault(); K[e.code] = true; }
 });
