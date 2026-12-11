@@ -41,9 +41,14 @@ input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;backgr
 .btn.big{font-size:22px;color:var(--mag);border-color:var(--mag);box-shadow:0 0 14px var(--mag)}
 .btn.big:hover,.btn.big:focus-visible{background:var(--mag);color:#000}
 #chars{display:flex;gap:14px;justify-content:center;margin:14px 0}
-.cc{flex:1;max-width:170px;padding:8px;background:#000a;border:2px solid #555;cursor:pointer;color:inherit;font:inherit}
+.cc{flex:1;min-width:0;max-width:170px;padding:8px;background:#000a;border:2px solid #555;cursor:pointer;color:inherit;font:inherit}
 .cc.sel{border-color:var(--ye);box-shadow:0 0 16px var(--ye);transform:translateY(-4px)}
-.cc canvas{display:block;margin:0 auto 4px;image-rendering:pixelated}
+.cc canvas{display:block;width:100%;max-width:120px;height:auto;margin:0 auto 4px;image-rendering:pixelated}
+.cc small{display:block;font-size:11px;color:var(--cy);margin-top:3px}
+.scr{padding-bottom:56px;overflow-x:hidden}
+#bpower{display:none;position:fixed;left:8px;bottom:8px;z-index:5;min-width:76px;padding:14px 12px;font-weight:bold;touch-action:none;border:2px solid var(--ye);color:var(--ye)}
+@media (max-width:480px){#chars{gap:8px}.cc{padding:5px;font-size:14px}.panel{padding:4px 0}.lb{font-size:12px}.row{grid-template-columns:26px minmax(0,1fr) 46px 48px 36px;gap:4px;padding:7px 5px}}
+@media (max-width:360px){.row{grid-template-columns:26px minmax(0,1fr) 48px 36px}.row span:nth-child(3){display:none}}
 .lb{max-width:560px;margin:0 auto;font-size:14px}
 .row{display:grid;grid-template-columns:34px 1fr 62px 64px 52px;gap:6px;padding:7px 8px;margin:4px 0;background:#000a;border:2px solid;text-align:left}
 .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -55,6 +60,7 @@ input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;backgr
 .row.me{background:#3df0ff22;border-color:var(--cy);color:var(--cy)}
 </style></head><body>
 <canvas id="game"></canvas>
+<button class="mini" id="bpower">POWER</button>
 <div id="tools"><button class="mini" id="bpause">PAUSE</button><button class="mini" id="bmute">SOUND: ON</button></div>
 
 <section id="menu" class="scr on"><div class="panel">
@@ -66,7 +72,7 @@ input{font:inherit;font-size:18px;width:100%;max-width:340px;padding:10px;backgr
 <button class="btn big" id="bstart">START GAME</button>
 <h2>TOP MOM SLAYERS</h2><p class="dim">Score = kills + win bonus + speed bonus. Win or lose, you make the board.</p><div id="lb1" class="lb"></div>
 <h2>HOW TO PLAY</h2>
-<p class="dim">Move: WASD / arrows. Shoot: hold SPACE. Rocket: E, Shift or click. Pause: ESC.<br>Mobile: drag to move and auto-fire; tap a 2nd finger for a rocket.<br>Beat Carl's, Charbel's, then Migo's mom. Sub Moms drop power-ups: <b>&hearts;</b> heart, <b>R</b> one-shot bazooka (huge blast, wipes bullets), <b>S</b> shield, <b>3</b> triple shot. Moms also drop a bazooka when half beaten.<br>Jawad only: press <b>Q</b> or <b>F</b> to send his drone (8s of weak auto-aimed fire, then a 20s cooldown; it launches itself on touch screens).</p>
+<p class="dim">Move: WASD / arrows. Shoot: hold SPACE. Rocket: E, Shift or click. Pause: ESC.<br>Mobile: drag to move and auto-fire; tap a 2nd finger for a rocket.<br>Beat Carl's, Charbel's, then Migo's mom. Sub Moms drop power-ups: <b>&hearts;</b> heart, <b>R</b> one-shot bazooka (huge blast, wipes bullets), <b>S</b> shield, <b>3</b> triple shot. Moms also drop a bazooka when half beaten.<br>JM: <b>Toxic Fart</b>, a rising cloud that eats bullets and slowly hurts moms. Nareg: <b>Wi-Fi Router</b>, throw it straight up; if it hits a mom she freezes for 2s. Press <b>Q</b> or <b>F</b>, or tap the button at bottom left.<br>Jawad only: press <b>Q</b> or <b>F</b> to send his drone (8s of weak auto-aimed fire, then a 20s cooldown; it launches itself on touch screens).</p>
 </div></section>
 
 <section id="over" class="scr"><div class="panel">
@@ -92,6 +98,10 @@ const CONFIG = {
   DRONE: { time: 8, cooldown: 20, fireDelay: .28, damage: .6, bulletSpeed: 520 }, // Jawad: drone adds ~2 dps for 8s every 20s; his own gun is 15% slower (fireMul)
   POWER: { w: { heart: 34, rocket: 14, shield: 20, triple: 32 }, bossDrop: 'rocket', rocketDmg: 30, rocketSubDmg: 20, rocketR: 100, maxRockets: 3, shieldT: 12, tripleT: 10 },
 
+  // Powers, tuned to be about as strong as Jawad's drone
+  FART: { time: 5, cooldown: 20, r: 55, dps: 4, rise: 160, label: 'FART' },
+  ROUTER: { cooldown: 20, speed: 420, stun: 2, dmg: 4, label: 'WI-FI' },
+
   DIFF: {
     enrageAt: 0.5,
     enrageFire: 1.3,
@@ -100,10 +110,10 @@ const CONFIG = {
   },
 
   CHARACTERS: {
-    nareg: { name: "Nareg", w: 28, h: 62, build: 0.6, skin: "#e0ac84", hair: "#101010", hairStyle: "buzz", shirt: "#f1f5f9", jacket: "#172554", trim: "#38bdf8", pants: "#171c28", shoes: "#ffffff", accessory: "none", accessoryColor: "#111827" },
-    jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc" },
+    nareg: { name: "Nareg", w: 28, h: 62, build: 0.6, skin: "#e0ac84", hair: "#101010", hairStyle: "buzz", shirt: "#f1f5f9", jacket: "#172554", trim: "#38bdf8", pants: "#171c28", shoes: "#ffffff", accessory: "none", accessoryColor: "#111827", power: "router", powerName: "Wi-Fi Router", fireMul: 1.15 },
+    jm:    { name: "JM",    w: 26, h: 64, build: 0.85, skin: "#f1c8a0", hair: "#e8c547", hairStyle: "short", shirt: "#ff5a3c", pants: "#333344", shoes: "#222", accessory: "cap", accessoryColor: "#1177cc", power: "fart", powerName: "Toxic Fart", fireMul: 1.15 },
     // shirtImage = image URL, a file next to this page (e.g. "shirt.png") or a data: URI. shirtFit frames it on the chest (zoom 1 = fills the shirt, x/y move it, -1..1).
-    jawad: { name: "Jawad", w: 42, h: 104, build: 1.25, torso: .44, skin: "#c98f63", hair: "#0d0907", hairStyle: "wild", shirt: "#3a3f4b", pants: "#2b2f3a", shoes: "#1a1a1a", accessory: "beard", accessoryColor: "#0d0907", drone: true, fireMul: 1.15, shirtImage: "shirt_wide.png", shirtFit: { zoom: 1.5, x: 0, y: 0 }, shirtImg: true }
+    jawad: { name: "Jawad", w: 42, h: 104, build: 1.25, torso: .44, skin: "#c98f63", hair: "#0d0907", hairStyle: "wild", shirt: "#3a3f4b", pants: "#2b2f3a", shoes: "#1a1a1a", accessory: "beard", accessoryColor: "#0d0907", drone: true, powerName: "Drone", fireMul: 1.15, shirtImage: "shirt_wide.png", shirtFit: { zoom: 1.5, x: 0, y: 0 }, shirtImg: true }
   },
 
   MOMS: [
@@ -192,7 +202,7 @@ function person(c, L, x, y, s, t, flash) {
 const prevs = {};
 Object.keys(CONFIG.CHARACTERS).forEach(k => {
   const L = CONFIG.CHARACTERS[k], b = document.createElement('button'); b.className = 'cc' + (k === sel ? ' sel' : ''); b.dataset.k = k;
-  const c = document.createElement('canvas'); c.width = 120; c.height = 150; b.appendChild(c); b.appendChild(document.createTextNode(L.name));
+  const c = document.createElement('canvas'); c.width = 120; c.height = 150; b.appendChild(c); b.appendChild(document.createTextNode(L.name)); const pn = document.createElement('small'); pn.textContent = L.powerName; b.appendChild(pn);
   b.onclick = () => { sel = k; document.querySelectorAll('.cc').forEach(e => e.classList.toggle('sel', e === b)); tone(660, .06, 'square', .04); };
   $('chars').appendChild(b); prevs[k] = c.getContext('2d');
 });
@@ -228,9 +238,55 @@ async function loadBoard(el, n = 5) {
 const mins = () => Math.max(0, G.bossNo - 1) * 1.5,   mul = () => 1, level = () => Math.max(1, G.bossNo), enr = b => b.hp < b.max * DF.enrageAt ? DF.enrageFire : 1;
 function newGame() {
   G = { id: Math.random(), name: cleanName($('uname').value), char: sel, t: 0, score: 0, hp: PL.hp, inv: 0, x: W / 2, y: H - 90, vx: 0, vy: 0, cd: 0, b: [], eb: [], bosses: [], subs: [], parts: [], lasers: [], drops: [],
-    dr: null, dcd: 0, rockets: 0, triple: 0, shield: 0, rk: [], fx: [], toast: '', toastT: 0, bonus: 0, final: 0, bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
+    dr: null, dcd: 0, pw: null, pcd: 0, rockets: 0, triple: 0, shield: 0, rk: [], fx: [], toast: '', toastT: 0, bonus: 0, final: 0, bossNo: 0, nextBoss: 1.2, banner: 0, bannerT: '', shake: 0, hurt: 0, dead: false, won: false, dy: 0, sc: 0, lvl: 1, submitted: false, submitting: false, sfxT: 0, boomT: 0 };
 }
-function show(id) { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === id)); $('bpause').style.display = id === 'none' ? 'block' : 'none'; }
+function show(id) { document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === id)); $('bpause').style.display = id === 'none' ? 'block' : 'none'; const P = id === 'none' && G && powerCfg(G.char); $('bpower').style.display = P ? 'block' : 'none'; }
+function powerCfg(k) { const p = CONFIG.CHARACTERS[k].power; return p ? CONFIG[p.toUpperCase()] : null; }
+function usePower() {
+  if (S !== 'play' || !G || G.dead || G.won || G.pw || G.pcd > 0) return;
+  const P = powerCfg(G.char); if (!P) return; const kind = CONFIG.CHARACTERS[G.char].power;
+  G.pw = { kind, x: G.x, y: G.y, t: 0 }; G.pcd = P.cooldown; G.toast = kind === 'fart' ? 'PFFFRRRT!' : 'CATCH!'; G.toastT = 1.2;
+  if (kind === 'fart') { tone(110, .5, 'sawtooth', .12, -60); noise(.45, .1); } else tone(400, .25, 'triangle', .08, 500);
+}
+function updPower(g, dt) {
+  const w = g.pw, P = powerCfg(g.char);
+  if (g.pcd > 0) g.pcd -= dt;
+  const b = $('bpower'), txt = !P ? '' : g.pcd > 0 ? P.label + ' ' + Math.ceil(g.pcd) : P.label + '!';
+  if (b.textContent !== txt) { b.textContent = txt; b.style.opacity = g.pcd > 0 ? .45 : 1; }
+  if (!w) return; w.t += dt;
+  const near = (e, r) => Math.hypot(e.x - w.x, e.y - w.y) < r + e.w * .5;
+  if (w.kind === 'fart') {
+    w.y = Math.max(150, w.y - P.rise * dt);
+    g.bosses.forEach(e => { if (!e.enter && near(e, P.r)) e.hp -= P.dps * dt; });
+    g.subs.forEach(e => { if (near(e, P.r)) e.hp -= P.dps * dt; });
+    sweep(g.eb, q => Math.hypot(q.x - w.x, q.y - w.y) > P.r);
+    if (w.t >= P.time) g.pw = null;
+  } else { // router: flies straight up, only works on a hit
+    const y0 = w.y - 10; w.y -= P.speed * dt; const y1 = w.y + 10 + P.speed * dt;
+    const hit = g.bosses.find(e => !e.enter && hitE(e, w.x, w.y - 10, y1, 10)) || g.subs.find(e => hitE(e, w.x, w.y - 10, y1, 10));
+    if (hit) { hit.stun = P.stun; hit.hp -= P.dmg; hit.flash = .15; boom(w.x, w.y, '#3df0ff', 24, 200); g.toast = 'NO CONNECTION!'; g.toastT = 1.2; tone(300, .5, 'square', .07, -240); g.pw = null; }
+    else if (w.y < 60) { g.toast = 'MISSED!'; g.toastT = 1; g.pw = null; }
+  }
+}
+// loading spinner over a mom that lost her connection
+function drawStun(e) {
+  if (!(e.stun > 0)) return; const y = Math.max(92, e.y - e.h * .5 - 14), a = last / 120;
+  cx.save(); cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(e.x, y, 10, a, a + 4.5); cx.stroke();
+  cx.fillStyle = '#3df0ff'; cx.font = 'bold 12px "Courier New",monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('NO WI-FI', e.x, y + e.h + 28); cx.restore();
+}
+function drawPower(w) {
+  const P = CONFIG[w.kind.toUpperCase()]; cx.save(); cx.translate(w.x, w.y);
+  if (w.kind === 'fart') {
+    cx.globalAlpha = .28 * Math.min(1, (P.time - w.t) * 2); cx.fillStyle = '#9be34a';
+    for (let i = 0; i < 7; i++) { const a = i * .9 + w.t * 1.5, d = i ? P.r * .55 : 0; cx.beginPath(); cx.arc(Math.cos(a) * d, Math.sin(a) * d, P.r * (.4 + .08 * Math.sin(w.t * 6 + i)), 0, 7); cx.fill(); }
+  } else {
+    cx.rotate(Math.sin(w.t * 20) * .35);
+    cx.fillStyle = '#222a3a'; cx.fillRect(-16, -5, 32, 13); cx.strokeStyle = '#3df0ff'; cx.lineWidth = 2; cx.strokeRect(-16, -5, 32, 13);
+    cx.beginPath(); cx.moveTo(-11, -5); cx.lineTo(-15, -20); cx.moveTo(11, -5); cx.lineTo(15, -20); cx.stroke();
+    cx.fillStyle = '#9be34a'; [-9, -2, 5].forEach(x => cx.fillRect(x, 0, 4, 3));
+  }
+  cx.restore();
+}
 function startGame() {
   const n = cleanName($('uname').value);
   if (!n) { $('uerr').textContent = 'Enter a username first!'; $('uname').focus(); return; }
@@ -318,7 +374,9 @@ function update(dt) {
         if (d.cd <= 0 && e) { d.cd = D.fireDelay; g.b.push({ x: d.x, y: d.y, vx: Math.cos(d.aim) * D.bulletSpeed, vy: Math.sin(d.aim) * D.bulletSpeed, dmg: D.damage }); }
         if (d.t <= 0) { boom(d.x, d.y, '#ffe14d', 10, 120); g.dr = null; } }
     } }
+  if (!g.dead) updPower(g, dt);
   sweep(g.subs, s => { s.t += dt; s.flash -= dt; if (s.hp <= 0) { killSub(s); return false; }
+    if (s.stun > 0) { s.stun -= dt; return true; }
     const v = 70 * mul('speed'); s.x += clamp(s.hx - s.x, -v * dt, v * dt); s.y += clamp(s.hy - s.y, -v * dt, v * dt) + Math.sin(s.t * 3) * .4;
     if (Math.abs(s.hx - s.x) < 4 && Math.random() < dt * .6) { s.hx = rnd(40, W - 40); s.hy = rnd(170, 360); }
     if (!g.dead && (s.shoot -= dt) <= 0) { s.shoot = s.c.subFire / mul('fire') * rnd(.8, 1.2); PAT[s.c.power].sub(s); }
@@ -329,6 +387,7 @@ function update(dt) {
     if (b.hp <= 0) { G.score += CONFIG.SCORE.boss; boom(b.x, b.y, c.shirt, 90, 300); SFX.boom(); G.shake = .5; G.subs.forEach(s => { G.score += CONFIG.SCORE.sub >> 1; boom(s.x, s.y, c.shirt, 10); }); G.subs.length = 0; G.eb.length = 0; G.lasers.length = 0; G.nextBoss = 2; G.hp = Math.min(PL.hp, G.hp + DF.healOnKill); G.banner = 2; G.bannerT = 'MOM DEFEATED!'; if (G.bossNo >= CONFIG.MOMS.length) { G.won = true; G.dy = 2.2; G.bannerT = 'ALL MOMS DEFEATED!'; SFX.win(); } return false; }
     if (!b.dd && b.hp < b.max * .5) { b.dd = 1; G.drops.push({ x: b.x, y: b.y + 40, k: CONFIG.POWER.bossDrop, t: 0 }); }
     if (b.enter) { b.y += 130 * dt; if (b.y >= 115) b.enter = false; return true; }
+    if (b.stun > 0) { b.stun -= dt; b.t -= dt; return true; }
     if (c.move === 'sine') { b.x = W / 2 + Math.sin(b.t * sp / 70) * (W / 2 - b.bb[1][0] - 8); b.y = 115 + Math.sin(b.t * 1.3) * 22; }
     else if (c.move === 'orbit') { b.x = W / 2 + Math.cos(b.t * sp / 75) * 150; b.y = 130 + Math.sin(b.t * sp / 75) * 45; }
     else { if ((b.dw -= dt) <= 0) { b.tx = rnd(60, W - 60); b.dw = rnd(1, 2); } b.x += clamp(b.tx - b.x, -sp * 2.6 * dt, sp * 2.6 * dt); b.y = 115 + Math.sin(b.t * 2) * 12; }
@@ -392,6 +451,8 @@ function render(dt) {
   g.subs.forEach(s => drawP(s.c, s.c.subScale, s.x, s.y, s.t, s.flash > 0));
   g.bosses.forEach(b => { cx.fillStyle = 'rgba(255,61,240,.12)'; cx.beginPath(); cx.arc(b.x, b.y, b.w * .8, 0, 7); cx.fill(); drawP(b.c, 1, b.x, b.y, b.t, b.flash > 0); });
   g.eb.forEach(drawEB);
+  g.bosses.forEach(drawStun); g.subs.forEach(drawStun);
+  if (g.pw) drawPower(g.pw);
   if (!g.dead && (g.inv <= 0 || (g.inv * 14 | 0) % 2)) { drawP(L, 1, g.x, g.y, g.t * (Math.abs(g.vx) + Math.abs(g.vy) > 30 ? 1.2 : 0), false);
     if (g.shield > 0) { cx.fillStyle = 'rgba(61,240,255,.12)'; cx.strokeStyle = g.shield < 3 && (g.shield * 8 | 0) % 2 ? 'rgba(61,240,255,.25)' : 'rgba(61,240,255,.9)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(g.x, g.y, L.h * .62, 0, 7); cx.fill(); cx.stroke(); }
     cx.fillStyle = '#fff'; cx.strokeStyle = '#3df0ff'; cx.lineWidth = 1; cx.beginPath(); cx.arc(g.x, py, 2.5, 0, 7); cx.fill(); cx.beginPath(); cx.arc(g.x, py, PL.hitRadius, 0, 7); cx.stroke(); }
@@ -414,7 +475,7 @@ function hud() {
   const b = g.bosses[0];
   if (b) { cx.textAlign = 'left'; cx.fillStyle = '#fff'; cx.fillText(b.c.name.toUpperCase(), 8, 41); cx.fillStyle = '#300'; cx.fillRect(150, 42, W - 158, 10); cx.fillStyle = '#ff3df0'; cx.fillRect(150, 42, (W - 158) * clamp(b.hp / b.max, 0, 1), 10); cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(150.5, 42.5, W - 159, 9); }
   cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.font = 'bold 12px "Courier New",monospace'; let hx = 8;
-  [[g.rockets > 0, 'BAZOOKA x' + g.rockets + (touch ? ' (2ND FINGER)' : ' [E/CLICK]'), '#ffa62e'], [g.triple > 0, 'TRIPLE ' + Math.ceil(g.triple) + 's', '#b6ff3d'], [g.shield > 0, 'SHIELD ' + Math.ceil(g.shield) + 's', '#3df0ff'], [CONFIG.CHARACTERS[g.char].drone, g.dr ? 'DRONE ' + Math.ceil(g.dr.t) + 's' : g.dcd > 0 ? 'DRONE IN ' + Math.ceil(g.dcd) + 's' : COARSE ? 'DRONE AUTO' : 'DRONE READY [Q]', '#ffe14d']].forEach(([on, t, c]) => { if (on) { cx.fillStyle = c; cx.fillText(t, hx, 60); hx += cx.measureText(t).width + 14; } });
+  [[g.rockets > 0, 'BAZOOKA x' + g.rockets + (touch ? ' (2ND FINGER)' : ' [E/CLICK]'), '#ffa62e'], [g.triple > 0, 'TRIPLE ' + Math.ceil(g.triple) + 's', '#b6ff3d'], [g.shield > 0, 'SHIELD ' + Math.ceil(g.shield) + 's', '#3df0ff'], [CONFIG.CHARACTERS[g.char].drone, g.dr ? 'DRONE ' + Math.ceil(g.dr.t) + 's' : g.dcd > 0 ? 'DRONE IN ' + Math.ceil(g.dcd) + 's' : COARSE ? 'DRONE AUTO' : 'DRONE READY [Q]', '#ffe14d'], [powerCfg(g.char), powerCfg(g.char) && (g.pcd > 0 ? powerCfg(g.char).label + ' IN ' + Math.ceil(g.pcd) + 's' : powerCfg(g.char).label + ' READY' + (COARSE ? '' : ' [Q]')), '#9be34a']].forEach(([on, t, c]) => { if (on) { cx.fillStyle = c; cx.fillText(t, hx, 60); hx += cx.measureText(t).width + 14; } });
   if (g.toastT > 0) { cx.textAlign = 'center'; cx.globalAlpha = clamp(g.toastT, 0, 1); cx.fillStyle = '#fff'; cx.fillText(g.toast, g.x, g.y - 62); cx.globalAlpha = 1; }
   if (g.banner > 0) { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 26px "Courier New",monospace'; cx.globalAlpha = clamp(g.banner, 0, 1); cx.fillStyle = '#000'; cx.fillText(g.bannerT, W / 2 + 3, H / 2 - 117); cx.fillStyle = '#ffe14d'; cx.fillText(g.bannerT, W / 2, H / 2 - 120); cx.globalAlpha = 1; }
 }
@@ -445,7 +506,7 @@ const GK = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 
 addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (S === 'play') pause(true); else if (S === 'pause') pause(false); return; }
   if (e.target.tagName === 'INPUT') { if (e.code === 'Enter' && S === 'menu') startGame(); return; }
-  if (S === 'play' && !e.repeat && (e.code === 'KeyQ' || e.code === 'KeyF')) { e.preventDefault(); launchDrone(); return; }
+  if (S === 'play' && !e.repeat && (e.code === 'KeyQ' || e.code === 'KeyF')) { e.preventDefault(); launchDrone(); usePower(); return; }
   if (S === 'play' && !e.repeat && ['KeyE', 'KeyB', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { e.preventDefault(); fireRocket(); return; }
   if (GK.includes(e.code) && (S === 'play' || S === 'pause')) { e.preventDefault(); K[e.code] = true; }
 });
@@ -455,6 +516,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S =
 cv.addEventListener('pointerdown', e => { if (S !== 'play') return; if (e.pointerType === 'mouse' || touch) { fireRocket(); return; } touch = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); ac(); });
 cv.addEventListener('pointermove', e => { if (!touch || e.pointerId !== touch.id || S !== 'play' || G.dead) return; G.x += (e.clientX - touch.x) / scale * 1.3; G.y += (e.clientY - touch.y) / scale * 1.3; touch.x = e.clientX; touch.y = e.clientY; });
 ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if (touch && e.pointerId === touch.id) touch = null; }));
+$('bpower').addEventListener('pointerdown', e => { e.preventDefault(); ac(); usePower(); });
 $('bstart').onclick = startGame; $('brestart').onclick = startGame; $('bmenu1').onclick = toMenu; $('bmenu2').onclick = toMenu;
 $('bresume').onclick = () => pause(false); $('bpause').onclick = () => pause(true); $('bretry').onclick = () => G && submit(G);
 
